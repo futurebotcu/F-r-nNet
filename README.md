@@ -2,130 +2,118 @@
 
 [![Flutter CI](https://github.com/futurebotcu/F-r-nNet/actions/workflows/flutter.yml/badge.svg)](https://github.com/futurebotcu/F-r-nNet/actions/workflows/flutter.yml)
 
-**Fırıncılar, toptancılar ve sektör çalışanları için sosyal ağ + iş/pazar + defter uygulaması.**
+**A vertical social network, B2B marketplace and business ledger for the bakery industry.**
+**Fırıncılık sektörü için dikey sosyal ağ, B2B pazar yeri ve işletme defteri.**
+
+📱 [Google Play](https://play.google.com/store/apps/details?id=com.firinnet.firin_defter)
 
 ---
 
-## FırınNet nedir?
+## Project Overview / Proje Hakkında
 
-FırınNet, Türkiye fırın sektörünü tek bir mobil uygulamada toplayan dikey
-bir sosyal ağ ve operasyon aracıdır. Ana deneyim sosyal feed üzerinden
-akar: fırıncılar üretim, reçete ve sektör gündemini paylaşır; ustalar iş
-arar, fırınlar usta arar; toptancılar müşterileri ile aynı platformda
-buluşur.
+**EN** — FırınNet brings bakeries, master bakers and wholesale suppliers in Türkiye together in one mobile app. It combines a social feed, job and marketplace listings, a B2B quote marketplace with suppliers, and daily operational tools such as a dealer ledger, production and waste tracking, and end-of-day reports. The product was designed from first-hand experience running a bakery.
 
-Sosyal akışa ek olarak FırınNet, fırınlara günlük operasyonel araçlar
-sunar: bayi defteri, üretim/fire takibi, gün sonu raporu, reçete
-kütüphanesi ve hesaplama makinesi. Tüm modüller Supabase (Auth + Postgres
-+ Storage + Edge Functions) ile gerçek backend'e bağlıdır; uygulama
-local/mock fallback ile de çalışabilir.
+**TR** — FırınNet; Türkiye'deki fırınları, ustaları ve toptancıları tek bir mobil uygulamada buluşturur. Sosyal akışı, iş ve pazar ilanlarını, tedarikçilerle B2B teklif pazarını ve bayi defteri, üretim/fire takibi, gün sonu raporu gibi günlük operasyon araçlarını bir araya getirir. Ürün, bizzat fırın işletmeciliği deneyiminden yola çıkılarak tasarlandı.
 
-## Ana özellikler
+## Problem & Purpose / Problem ve Amaç
 
-- Sosyal feed (Genel Akış / Takip Edilenler segmentleri)
-- Post oluşturma (metin, resim, video)
-- Yorum, beğeni, kaydetme, paylaşım
-- Hikayeler (24 saatlik)
-- Takip / takipçi / profil
-- Sosyal gruplar (public + private, davet/onay)
-- Market ilanları (ürün/ekipman pazaryeri)
-- İş ilanları (Usta Arıyor / İş Arıyorum)
-- Mesajlaşma (generic + ilan başvuru sohbeti)
-- Bayi Defteri (5 sekmeli mini-app: Genel Bakış / Bayiler / Hareketler / Raporlar / Gün Sonu)
-- PDF hesap özeti + plain text share
-- Fırın paneli (üretim girişi, fire takibi, gün sonu, rapor)
-- Reçete kütüphanesi + hesaplama makinesi
-- Bildirimler
-- Hesap silme (KVKK / Google Play uyumlu Edge Function)
+**EN** — Day-to-day bakery work still runs on phone calls, paper ledgers and scattered messaging groups. Finding a skilled baker, comparing supplier offers or tracking what each dealer owes is slow and error-prone. FırınNet aims to move the sector's communication, trade and bookkeeping into a single purpose-built tool.
 
-## Roller
+**TR** — Fırıncılıkta günlük iş hâlâ telefon, kâğıt defter ve dağınık mesaj gruplarıyla yürüyor. Usta bulmak, tedarikçi tekliflerini karşılaştırmak ya da bayilerin borç/alacağını takip etmek yavaş ve hataya açık. FırınNet'in amacı sektörün iletişimini, ticaretini ve defter tutma işini tek ve sektöre özel bir araca taşımaktır.
 
-| Rol | Açıklama |
+## Key Features / Temel Özellikler
+
+| EN | TR |
 |---|---|
-| **Ticari / fırın işletmesi** | Fırın paneli + Bayi Defteri + Reçete + sosyal akış |
-| **Bireysel / usta** | Worker profili + iş arama + sosyal akış |
-| **Toptancı** | Toptancı müşteri yönetimi (dealers altyapısı paylaşımı) + sosyal akış |
+| Social feed, posts (text/image/video), stories, comments, groups | Sosyal akış, gönderiler (metin/görsel/video), hikâyeler, yorumlar, gruplar |
+| Job listings (hiring / looking for work) and product & equipment marketplace | İş ilanları (usta arıyor / iş arıyorum), ürün ve ekipman pazarı |
+| B2B market: quote requests and supplier replies | B2B pazar: teklif talepleri ve tedarikçi yanıtları |
+| Dealer ledger (overview, dealers, transactions, reports, end-of-day) with PDF statements | Bayi defteri (genel bakış, bayiler, hareketler, raporlar, gün sonu) ve PDF hesap özeti |
+| Bakery panel: production, waste, daily report; recipe library and calculator | Fırın paneli: üretim, fire, gün sonu; reçete kütüphanesi ve hesaplama makinesi |
+| Subscriptions and paid listings via RevenueCat, confirmed server-side | RevenueCat ile abonelik ve ücretli ilan; onay sunucu tarafında |
+| Messaging and push notifications | Mesajlaşma ve anlık bildirimler |
+| Academy: educational content feed | Akademi: eğitim içerik akışı |
+| In-app account deletion (KVKK / Google Play compliant) | Uygulama içi hesap silme (KVKK / Google Play uyumlu) |
 
-## Teknik stack
+## Technology Stack / Teknoloji Altyapısı
 
-- **Flutter** 3.9+ / Dart
-- **Riverpod** (state management)
-- **GoRouter** (routing)
-- **Supabase** (Auth, Postgres, Storage, Edge Functions)
-- `share_plus`, `pdf`, `image_picker`, `cached_network_image`
-- `video_player`, `chewie`, `visibility_detector`
-- `flutter_chat_ui`, `url_launcher`, `shared_preferences`, `package_info_plus`
+| Layer / Katman | Technology / Teknoloji |
+|---|---|
+| Mobile / Mobil | Flutter 3.35, Dart, Riverpod, GoRouter |
+| Backend | Supabase — PostgreSQL, Auth, Storage, Row Level Security, Edge Functions (Deno / TypeScript) |
+| Payments / Ödeme | RevenueCat (`purchases_flutter`) + server-side webhook & confirmation functions |
+| Notifications / Bildirim | Firebase Cloud Messaging |
+| Testing / Test | `flutter_test` (unit, widget, golden), Patrol, Maestro |
+| CI | GitHub Actions |
 
-## Kurulum
+## Architecture / Mimari
+
+```
+Flutter app (lib/features/* — 27 feature modules)
+   │  anon key via --dart-define, user JWT
+   ▼
+Supabase ── PostgreSQL + RLS (94 migrations in supabase/migrations)
+   │
+   └── Edge Functions (supabase/functions)
+         ├─ revenuecat-webhook, revenuecat-confirm-listing-payment,
+         │  revenuecat-sync-my-entitlements   → payments & entitlements
+         ├─ push-dispatch                      → FCM notifications
+         ├─ academy-worker                     → academy content
+         ├─ send-partner-business-application-email
+         └─ delete-account                     → account deletion
+```
+
+**EN** — Features are organised as independent modules under `lib/features/`. The database schema and access rules are versioned as SQL migrations. Payment state is written only by server-side functions; the `service_role` key never reaches the mobile app.
+
+**TR** — Özellikler `lib/features/` altında bağımsız modüller olarak düzenlenmiştir. Veritabanı şeması ve erişim kuralları SQL migration'ları olarak sürümlenir. Ödeme durumu yalnızca sunucu tarafındaki fonksiyonlar tarafından yazılır; `service_role` anahtarı mobil uygulamaya hiçbir zaman verilmez.
+
+## Testing / Testler
+
+**EN** — The repository contains 290+ Dart test files (unit, widget and golden tests), Patrol integration tests and a Maestro flow. GitHub Actions runs `flutter analyze`, `flutter test` and a debug APK build on every push and pull request.
+
+**TR** — Depoda 290'dan fazla Dart test dosyası (birim, widget ve golden testleri), Patrol entegrasyon testleri ve bir Maestro akışı bulunur. GitHub Actions her push ve pull request'te `flutter analyze`, `flutter test` ve debug APK derlemesi çalıştırır.
 
 ```bash
-flutter pub get
 flutter analyze
-flutter test
+flutter test --exclude-tags golden
 flutter build apk --debug
 ```
 
-## Supabase yapılandırması
+## Current Status / Mevcut Durum
 
-Uygulama, Supabase URL ve anon key değerlerini build-time `--dart-define`
-ile alır. **Anahtarlar repo'ya yazılmaz.** Anahtar verilmediğinde
-uygulama crash etmez; local/mock fallback ile çalışır (sosyal akış mock,
-bayi defteri local, vb.).
+**EN** — Available on Google Play. Development is active (480+ commits, 120 pull requests); work on the B2B marketplace continues. This README does not publish user, download or revenue figures.
 
-Örnek çalıştırma:
+**TR** — Google Play'de yayında. Geliştirme aktif olarak sürüyor (480+ commit, 120 pull request); B2B pazar yeri üzerindeki çalışmalar devam ediyor. Bu README kullanıcı, indirme veya gelir rakamı paylaşmaz.
+
+## Installation / Kurulum
 
 ```bash
+flutter pub get
 flutter run \
   --dart-define=SUPABASE_URL=https://<your-project>.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=<your-anon-key>
 ```
 
-## Güvenlik notu
+**EN** — Keys are supplied at build time and are never committed. Without them the app starts with local/mock fallbacks. Release signing is documented in [`ANDROID_SIGNING_RUNBOOK.md`](ANDROID_SIGNING_RUNBOOK.md); `android/key.properties` is not committed.
 
-- `service_role` anahtarı **asla** Flutter app'e (`--dart-define`) verilmez;
-  yalnızca Supabase Edge Function ortamında bulunur (örn. `delete-account`).
-- `.env.local` ve `.env.admin.local` `.gitignore` ile dışlanmıştır;
-  commit edilmez.
-- Android signing dosyaları (`*.jks`, `*.keystore`, `key.properties`) ve
-  Firebase config (`google-services.json`, `GoogleService-Info.plist`)
-  commit edilmez.
+**TR** — Anahtarlar derleme anında verilir ve depoya yazılmaz. Anahtar verilmezse uygulama yerel/mock verilerle açılır. Release imzalama adımları [`ANDROID_SIGNING_RUNBOOK.md`](ANDROID_SIGNING_RUNBOOK.md) dosyasındadır; `android/key.properties` depoya eklenmez.
 
-## Test ve kalite
+## Security / Güvenlik
 
-```bash
-flutter analyze        # No issues found
-flutter test           # 1188+ test (sosyal/dealer/auth/groups/market/jobs/recipe)
-flutter build apk --debug
-```
+- `service_role` is used only inside Edge Functions. / `service_role` yalnızca Edge Function'larda kullanılır.
+- `.env*` files, signing files (`*.jks`, `key.properties`) and Firebase config files are git-ignored. / `.env*`, imza dosyaları ve Firebase yapılandırma dosyaları depoya eklenmez.
+- Vulnerability reports: [`SECURITY.md`](SECURITY.md). / Güvenlik bildirimi: [`SECURITY.md`](SECURITY.md).
 
-CI badge yukarıdaki rozet üzerinden GitHub Actions'a bağlıdır.
+## Development Approach / Geliştirme Yaklaşımı
 
-## Android release notu
+**EN** — Built by Fatih Kartal using AI-assisted engineering workflows: AI coding assistants were used for planning, implementation and code review, alongside automated tests and CI.
 
-- `android/key.properties` commit edilmez (`android/.gitignore`).
-- `android/key.properties.example` üzerinden release signing setup yapılır.
-- Release signing ayrı manuel adımdır — detaylar repo kökündeki
-  `ANDROID_SIGNING_RUNBOOK.md` dosyasında.
+**TR** — Fatih Kartal tarafından yapay zekâ destekli geliştirme süreçleriyle geliştirildi: planlama, kodlama ve kod incelemede yapay zekâ kodlama asistanları; bunun yanında otomatik testler ve CI kullanıldı.
 
-## Lisans
+## License / Lisans
 
-**Proprietary / All rights reserved.** FırınNet kaynak kodu, içeriği ve
-varlıkları telif hakkı sahibinin (Fatih Kartal / futurebotcu) izni
-olmadan kopyalanamaz, yeniden dağıtılamaz, türev çalışma yapılamaz veya
-ticari olarak kullanılamaz. Repo public olsa bile bu kısıtlamalar
-geçerlidir.
+**Proprietary / All rights reserved.** The source code, content and assets may not be copied, redistributed, modified or used commercially without the copyright holder's permission (Fatih Kartal / futurebotcu), even though the repository is public. Full text: [`LICENSE`](LICENSE).
 
-Tam metin: [`LICENSE`](LICENSE).
+Kaynak kod, içerik ve varlıklar, depo public olsa bile telif hakkı sahibinin (Fatih Kartal / futurebotcu) izni olmadan kopyalanamaz, dağıtılamaz, değiştirilemez veya ticari olarak kullanılamaz.
 
-FırınNet, açık kaynak projelerden adapte edilen kod parçaları içerir.
-Üçüncü parti bileşenler kendi lisanslarına tabidir; donor referansları,
-commit hash'leri ve adapte edilen dosya listesi
-[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) ve
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) dosyalarında takip edilir.
-
-Güvenlik açığı bildirimi için bkz. [`SECURITY.md`](SECURITY.md).
-
-## Durum
-
-Aktif geliştirme. V1 release hazırlığı sürüyor — CI, Android signing,
-store metadata ve release hijyeni adımları devam ediyor.
+Third-party components remain under their own licenses — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). / Üçüncü taraf bileşenler kendi lisanslarına tabidir.
