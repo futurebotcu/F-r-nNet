@@ -1,0 +1,3 @@
+# Supabase SQL dosyalari LF ile saklanir ve LF ile cikarilir (Windows core.autocrlf=true olsa bile).
+# Canliya uygulanan migration'larin SHA256'si calisma kopyasinda da ayni kalsin diye.
+supabase/**/*.sql text eol=lf
