@@ -28,7 +28,6 @@ class JobOfferPost {
     this.authorRole,
     this.createdAt,
     this.updatedAt,
-    this.feeStatus = 'not_required',
     this.expiresAt,
   });
 
@@ -81,14 +80,8 @@ class JobOfferPost {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  /// İlan Ücretlendirme V1 — server-side set edilir (client değiştiremez).
-  /// `not_required | pending | paid | waived | grandfathered`.
-  final String feeStatus;
+  /// Yayın bitişi — sunucu belirler (yeni ilan 30 gün; düzenleme değiştirmez).
   final DateTime? expiresAt;
-
-  /// Ücretli ilan ödeme bekliyor mu? (owner kendi ilanında görür; public'e
-  /// pending ilan zaten görünmez — server SELECT gate'i.)
-  bool get isPendingPayment => feeStatus == 'pending';
 
   JobOfferPost copyWith({
     String? title,
@@ -134,7 +127,6 @@ class JobOfferPost {
       authorRole: authorRole,
       createdAt: createdAt,
       updatedAt: updatedAt,
-      feeStatus: feeStatus,
       expiresAt: expiresAt,
     );
   }
@@ -196,7 +188,6 @@ class JobOfferPost {
       authorRole: row['author_role'] as String?,
       createdAt: parse(row['created_at'] as String?),
       updatedAt: parse(row['updated_at'] as String?),
-      feeStatus: (row['fee_status'] as String?) ?? 'not_required',
       expiresAt: parse(row['expires_at'] as String?),
     );
   }

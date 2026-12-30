@@ -17,10 +17,6 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/error_retry_state.dart';
 import '../../../../core/widgets/premium/premium_card.dart';
-import '../../../subscriptions/models/supplier_paywall.dart';
-import '../../../subscriptions/providers/subscription_providers.dart';
-import '../../../subscriptions/widgets/paywall_sheet.dart';
-import '../../../subscriptions/widgets/supplier_plan_card.dart';
 import '../../models/b2b_campaign.dart';
 import '../../models/b2b_product.dart';
 import '../../models/b2b_store.dart';
@@ -71,12 +67,6 @@ class SupplierStoreTab extends ConsumerWidget {
         children: [
           const _ViewpointStrip(),
           const SizedBox(height: AppSpacing.m),
-          // Tedarikçi plan/trial kartı + kota göstergeleri (Paywall UI V1).
-          SupplierPlanCard(
-            productCount: products.length,
-            campaignCount: activeCampaigns.length,
-          ),
-          const SizedBox(height: AppSpacing.m),
           _StoreHero(store: store),
           const SizedBox(height: AppSpacing.s),
           _EditStoreButton(onTap: () => context.push(AppRoutes.b2bStoreEdit)),
@@ -85,18 +75,7 @@ class SupplierStoreTab extends ConsumerWidget {
             icon: Icons.star_outline_rounded,
             title: 'Öne çıkan ürünler',
             addLabel: 'Ürün ekle',
-            onAdd: () {
-              // Ürün limiti dolduysa paywall; değilse ekleme ekranı.
-              final e = ref.watch(myEntitlementProvider).valueOrNull;
-              final lock = e == null
-                  ? null
-                  : SupplierPaywall.productLock(e, products.length);
-              if (lock != null) {
-                showPaywallSheet(context, lock);
-                return;
-              }
-              context.push(AppRoutes.b2bProductNew);
-            },
+            onAdd: () => context.push(AppRoutes.b2bProductNew),
           ),
           const SizedBox(height: AppSpacing.s),
           // S1 hızlı kazanım — "Öne çıkan" yalnız YAYINDAKİ ürünler (alıcının
@@ -126,20 +105,7 @@ class SupplierStoreTab extends ConsumerWidget {
             icon: Icons.campaign_outlined,
             title: 'Aktif kampanyalar',
             addLabel: 'Kampanya oluştur',
-            onAdd: () {
-              final e = ref.watch(myEntitlementProvider).valueOrNull;
-              // Sunucu limiti yayında + süresi dolmamış kampanyaları sayar;
-              // UI aynası da aynı kümeyi kullanır (önceden süresi dolmuşlar
-              // da sayılıp erken paywall gösterebiliyordu).
-              final lock = e == null
-                  ? null
-                  : SupplierPaywall.campaignLock(e, activeCampaigns.length);
-              if (lock != null) {
-                showPaywallSheet(context, lock);
-                return;
-              }
-              context.push(AppRoutes.b2bCampaignNew);
-            },
+            onAdd: () => context.push(AppRoutes.b2bCampaignNew),
           ),
           const SizedBox(height: AppSpacing.s),
           // "Aktif kampanyalar" = yayında + süresi dolmamış (alıcı listesiyle
@@ -148,7 +114,8 @@ class SupplierStoreTab extends ConsumerWidget {
             const _EmptyHint(text: 'Henüz kampanya oluşturmadın.')
           else if (activeCampaigns.isEmpty)
             const _EmptyHint(
-              text: 'Aktif kampanya yok. '
+              text:
+                  'Aktif kampanya yok. '
                   '${AppStrings.supPanelStoreInactiveHint}.',
             )
           else

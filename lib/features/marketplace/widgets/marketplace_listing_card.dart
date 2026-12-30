@@ -26,7 +26,6 @@ import '../../../app/theme/app_typography.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_network_image.dart';
 import '../../listings/utils/listing_format.dart';
-import '../../subscriptions/widgets/listing_fee_notice.dart';
 import '../data/marketplace_taxonomy.dart';
 import '../models/market_listing.dart';
 
@@ -142,14 +141,6 @@ class MarketplaceListingCard extends StatelessWidget {
                         child: _TypeBadge(label: _typeLabel()),
                       ),
                     ),
-                    // İlan Ücretlendirme V1 — owner kendi pending ilanında
-                    // "Ödeme bekliyor" görür (public zaten pending görmez).
-                    if (listing.isPendingPayment)
-                      const Positioned(
-                        left: 10,
-                        top: 40,
-                        child: ListingPendingBadge(),
-                      ),
                     // Save toggle (sağ üst) — 44px dokunma alanı.
                     if (onToggleSave != null)
                       Positioned(

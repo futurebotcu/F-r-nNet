@@ -14,14 +14,6 @@ import '../../branches/providers/branch_providers.dart';
 import '../../messaging/providers/messaging_providers.dart';
 import '../../profile/models/bakery_profile.dart';
 import '../../profile/providers/profile_provider.dart';
-import '../../subscriptions/models/business_entitlements.dart';
-import '../../subscriptions/models/feature_lock.dart';
-import '../../subscriptions/providers/subscription_providers.dart';
-import '../../subscriptions/widgets/commercial_launch_sheet.dart';
-import '../../subscriptions/widgets/individual_launch_sheet.dart';
-import '../../subscriptions/widgets/paywall_sheet.dart';
-import '../../subscriptions/widgets/plan_status_card.dart';
-import '../../subscriptions/widgets/supplier_launch_gift_sheet.dart';
 import '../services/role_panel_cards.dart';
 import '../widgets/supplier_panel_home.dart';
 import '../../../core/widgets/app_feedback.dart';
@@ -40,43 +32,6 @@ class RoleDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileControllerProvider);
     final account = profile?.accountType ?? AccountType.individual;
-    // Paywall UI V1 — ticari panelde entitlement okunur (ensure + trial
-    // provider içinde). Kilitli kartlar rozet + tap'ta paywall gösterir.
-    // Yüklenene kadar / non-commercial → null (kilit yok, server korur).
-    final entitlements = account == AccountType.commercial
-        ? ref.watch(myEntitlementProvider).valueOrNull
-        : null;
-    // Ticari Lansman Modeli — dönem durumuna göre (hoş geldin / son 3 gün /
-    // dönem bitti) bilgilendirme pop-up'ı ilk uygun oturumda bir kez.
-    if (account == AccountType.commercial) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) {
-          maybeShowCommercialLaunchSheet(context, ref);
-        }
-      });
-    }
-    // Tedarikçi Lansman Kampanyası — kampanya penceresindeki toptancıya
-    // bilgilendirme pop-up'ı ilk uygun oturumda bir kez gösterilir (kalıcı
-    // görüldü kaydı server-side; kampanya hakkı pop-up'tan bağımsızdır).
-    if (account == AccountType.wholesaler) {
-      ref.watch(myEntitlementProvider);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) {
-          maybeShowSupplierLaunchGiftSheet(context, ref);
-        }
-      });
-    }
-    // Bireysel Lansman Bilgilendirmesi — ücretsiz dönem pop-up'ı ilk uygun
-    // oturumda bir kez (kalıcı görüldü kaydı server-side; dönem hakkı
-    // pop-up'tan bağımsızdır, server bireysele zaten ücret uygulamaz).
-    if (account == AccountType.individual) {
-      ref.watch(myEntitlementProvider);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) {
-          maybeShowIndividualLaunchSheet(context, ref);
-        }
-      });
-    }
     var cards = RolePanelCards.forAccount(account);
     // Şube Yönetimi V1 — bireyselde "Şube İşlerim" YALNIZ aktif şube
     // üyeliği (veya bekleyen davet) varsa görünür; yoksa hiçbir şube
@@ -114,13 +69,6 @@ class RoleDashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageH),
               child: _RoleBadgeStrip(account: account),
             ),
-            if (account == AccountType.commercial) ...[
-              const SizedBox(height: AppSpacing.s),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageH),
-                child: PlanStatusCard(),
-              ),
-            ],
             // Tedarikçi Paneli S1 — B2B yönetim özeti (mağaza durumu + KPI +
             // hızlı işlemler) gerçek veriden; kartlar "Diğer araçlar" olur.
             if (account == AccountType.wholesaler) const SupplierPanelHome(),
@@ -138,8 +86,7 @@ class RoleDashboardScreen extends ConsumerWidget {
                       badgeCount: cards[i].route == AppRoutes.messages
                           ? unread
                           : 0,
-                      lockedTag: _lockFor(cards[i].route, entitlements)?.$2,
-                      onTap: () => _onTap(context, cards[i], entitlements),
+                      onTap: () => _onTap(context, cards[i]),
                     ),
                     if (i != cards.length - 1)
                       const SizedBox(height: AppSpacing.xs),
@@ -164,42 +111,9 @@ class RoleDashboardScreen extends ConsumerWidget {
     }
   }
 
-  /// Kartın kilit durumu: (FeatureLock, rozet etiketi) veya null (açık).
-  /// Yalnız ticari + entitlement yüklü + ilgili feature kapalıysa döner.
-  (FeatureLock, String)? _lockFor(String? route, BusinessEntitlements? e) {
-    if (e == null || route == null) return null;
-    if (route == AppRoutes.branches && !e.canUseBranches) {
-      return (FeatureLock.branches, FeatureLock.branches.requiredPlanTag);
-    }
-    if (route == AppRoutes.dealers && !e.dealerEnabled) {
-      return (FeatureLock.dealerBook, FeatureLock.dealerBook.requiredPlanTag);
-    }
-    if (route == AppRoutes.debtExpense && !e.canUseDebtExpense) {
-      return (FeatureLock.debtExpense, FeatureLock.debtExpense.requiredPlanTag);
-    }
-    return null;
-  }
-
-  void _onTap(
-    BuildContext context,
-    PanelCard card,
-    BusinessEntitlements? entitlements,
-  ) {
+  void _onTap(BuildContext context, PanelCard card) {
     if (card.comingSoon || card.route == null) {
       AppFeedback.info(context, '${card.label} — ${AppStrings.comingSoon}');
-      return;
-    }
-    // Kilitli ticari modül → navigasyon yerine paywall (server zaten korur).
-    final lock = _lockFor(card.route, entitlements);
-    if (lock != null) {
-      final route = card.route!;
-      showPaywallSheet(
-        context,
-        lock.$1,
-        onUnlocked: () {
-          if (context.mounted) context.push(route);
-        },
-      );
       return;
     }
     final route = card.route!;
@@ -254,10 +168,7 @@ class _RoleBadgeStrip extends ConsumerWidget {
             decoration: BoxDecoration(
               color: AppColors.brandLemonPale,
               borderRadius: BorderRadius.circular(AppRadius.m),
-              border: Border.all(
-                color: AppColors.brandLemonSoft,
-                width: 0.6,
-              ),
+              border: Border.all(color: AppColors.brandLemonSoft, width: 0.6),
             ),
             child: Icon(_iconFor(account), color: AppColors.brandInk, size: 16),
           ),

@@ -25,22 +25,23 @@ void main() {
       expect(sql.contains('on conflict (key) do nothing'), isTrue);
     });
 
-    test('ücretsiz ay: GREATEST(kayıt, lansman) + 1 Istanbul ayı, otomatik', () {
-      final sql = _read(migration);
-      expect(sql.contains('greatest(v_created, v_launch)'), isTrue);
-      expect(sql.contains("interval '1 month'"), isTrue);
-      expect(sql.contains("at time zone 'Europe/Istanbul'"), isTrue);
-      expect(sql.contains("p.account_type = 'commercial'"), isTrue);
-      expect(sql.contains('is_commercial_launch_free_active'), isTrue);
-      // Server saatiyle; bitiş hariç.
-      expect(sql.contains('return now() < v_until'), isTrue);
-    });
+    test(
+      'ücretsiz ay: GREATEST(kayıt, lansman) + 1 Istanbul ayı, otomatik',
+      () {
+        final sql = _read(migration);
+        expect(sql.contains('greatest(v_created, v_launch)'), isTrue);
+        expect(sql.contains("interval '1 month'"), isTrue);
+        expect(sql.contains("at time zone 'Europe/Istanbul'"), isTrue);
+        expect(sql.contains("p.account_type = 'commercial'"), isTrue);
+        expect(sql.contains('is_commercial_launch_free_active'), isTrue);
+        // Server saatiyle; bitiş hariç.
+        expect(sql.contains('return now() < v_until'), isTrue);
+      },
+    );
 
     test('effective sıra: ödenmiş → aktif promo → ücretsiz ay → free', () {
       final sql = _read(migration);
-      final body = sql.substring(
-        sql.indexOf('current_business_plan'),
-      );
+      final body = sql.substring(sql.indexOf('current_business_plan'));
       final paidIdx = body.indexOf("in ('premium', 'pro')");
       final promoIdx = body.indexOf("promo_status = 'active'");
       final monthIdx = body.indexOf('is_commercial_launch_free_active(x.id)');
@@ -49,15 +50,17 @@ void main() {
       expect(monthIdx, greaterThan(promoIdx));
     });
 
-    test('ticari CTA yeni promo vermez; tedarikçi dalı ve süre ayarı korunur',
-        () {
-      final sql = _read(migration);
-      expect(sql.contains("in ('wholesaler', 'commercial')"), isTrue);
-      expect(
-        sql.contains("app_config_int('premium_promo_months', 3)"),
-        isTrue,
-      );
-    });
+    test(
+      'ticari CTA yeni promo vermez; tedarikçi dalı ve süre ayarı korunur',
+      () {
+        final sql = _read(migration);
+        expect(sql.contains("in ('wholesaler', 'commercial')"), isTrue);
+        expect(
+          sql.contains("app_config_int('premium_promo_months', 3)"),
+          isTrue,
+        );
+      },
+    );
 
     test('my_entitlement yeni alanlar sona eklendi (eski uyum)', () {
       final sql = _read(migration);
@@ -91,28 +94,18 @@ void main() {
     });
   });
 
-  group('commercial launch pop-up kontratı', () {
-    const sheet =
-        'lib/features/subscriptions/widgets/commercial_launch_sheet.dart';
-
-    test('yalnız bilgilendirme: ödeme/abonelik/kart akışı yok', () {
-      final src = _read(sheet);
-      expect(src.contains('purchase'), isFalse);
-      expect(src.contains('Purchases'), isFalse);
-      expect(src.contains('paymentServiceProvider'), isFalse);
-    });
-
-    test('İstanbul günü; tarih yoksa gösterim yok; tür bazlı kalıcı kayıt',
-        () {
-      final src = _read(sheet);
-      expect(src.contains('formatSupplierLaunchDate'), isTrue);
-      expect(src.contains('toLocal()'), isFalse);
-      expect(src.contains('if (ends == null) return;'), isTrue);
-      expect(src.contains('hasSeenCommercialLaunchNotice'), isTrue);
-      expect(src.contains('markCommercialLaunchNoticeSeen'), isTrue);
-      expect(src.contains('whenComplete'), isTrue);
-      // Kullanıcı+tür bazlı oturum koruması.
-      expect(src.contains("'\$userId:\${notice.noticeKey}'"), isTrue);
+  group('commercial launch pop-up kaldırıldı (ücretsiz platform)', () {
+    test('pop-up dosyası yok ve Panel onu tetiklemiyor', () {
+      expect(
+        File(
+          'lib/features/subscriptions/widgets/commercial_launch_sheet.dart',
+        ).existsSync(),
+        isFalse,
+      );
+      final dash = _read(
+        'lib/features/dashboard/screens/role_dashboard_screen.dart',
+      );
+      expect(dash.contains('maybeShowCommercialLaunchSheet'), isFalse);
     });
   });
 }

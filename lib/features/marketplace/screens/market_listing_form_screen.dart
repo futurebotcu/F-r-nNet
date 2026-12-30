@@ -36,8 +36,6 @@ import '../../../core/widgets/premium/premium_scaffold.dart';
 import '../../auth/services/auth_required_guard.dart';
 import '../../listings/utils/listing_format.dart';
 import '../../listings/widgets/listing_ui.dart';
-import '../../subscriptions/models/listing_fee.dart';
-import '../../subscriptions/widgets/listing_fee_notice.dart';
 import '../data/marketplace_taxonomy.dart';
 import '../models/market_listing.dart';
 import '../providers/market_listing_providers.dart';
@@ -392,10 +390,7 @@ class _MarketListingFormScreenState
       AppHaptics.success();
       AppFeedback.success(
         context,
-        listingSavedMessage(
-          isEdit: widget.listingId != null,
-          isPendingPayment: saved.isPendingPayment,
-        ),
+        listingSavedMessage(isEdit: widget.listingId != null),
       );
       context.pop();
     } on GuestActionRequiredException {
@@ -514,10 +509,6 @@ class _MarketListingFormScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // ── İlan Ücretlendirme V1 — ücret bilgilendirmesi ──
-                    if (widget.listingId == null)
-                      const ListingFeeNotice(kind: ListingKind.market),
-
                     // ── Temel bilgi ──
                     const ListingSectionHeader(
                       AppStrings.listingsSectionBasics,

@@ -21,13 +21,11 @@ import '../../auth/services/auth_required_guard.dart';
 import '../../listings/utils/listing_format.dart';
 import '../../listings/widgets/listing_ui.dart';
 import '../../messages/widgets/start_job_conversation_sheet.dart';
-import '../../payments/widgets/listing_payment_button.dart';
 import '../../profile/models/bakery_profile.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../safety/models/report_models.dart';
 import '../../safety/widgets/block_user_dialog.dart';
 import '../../safety/widgets/report_sheet.dart';
-import '../../subscriptions/widgets/listing_fee_notice.dart';
 import '../../worker/models/job_seek_post.dart';
 import '../../worker/providers/worker_providers.dart';
 import '../models/job_offer_post.dart';
@@ -642,9 +640,6 @@ class _JobOfferCard extends ConsumerWidget {
     // CTA gizlenir.
     final user = ref.watch(currentAuthUserProvider);
     final isOwn = user != null && offer.ownerId == user.id;
-    // İlan Ücretlendirme V1 — owner kendi ücretli-bekleyen ilanında "Ödeme
-    // bekliyor" rozeti + ödeme butonu görür (public zaten pending görmez).
-    final pendingOwn = isOwn && offer.isPendingPayment;
     // Listing Contact Phone Sprint — sahibi telefon paylaştıysa Ara CTA.
     final showPhone = !isOwn && ListingPhoneCta.hasPhone(offer.contactPhone);
     final canReport = _canReport(
@@ -660,7 +655,6 @@ class _JobOfferCard extends ConsumerWidget {
       owner: _formatBusiness(),
       timeLabel: _timeLabel(offer.createdAt),
       tags: [?_formatExperience(), ?_formatShift()],
-      statusBadge: pendingOwn ? const ListingPendingBadge() : null,
       onTap: () =>
           _openDetail(context, ref, isOwn: isOwn, showPhone: showPhone),
       onMore: canReport
@@ -677,9 +671,6 @@ class _JobOfferCard extends ConsumerWidget {
       secondaryAction: showPhone
           ? ListingPhoneCta(phone: offer.contactPhone, compact: true)
           : null,
-      footer: pendingOwn && (offer.id ?? '').isNotEmpty
-          ? _PendingPaymentFooter(offerId: offer.id!)
-          : null,
     );
     return _withJobSafetyActions(
       context,
@@ -688,35 +679,6 @@ class _JobOfferCard extends ConsumerWidget {
       isOwn: isOwn,
       targetId: offer.id,
       ownerId: offer.ownerId,
-    );
-  }
-}
-
-/// Owner'ın ödeme bekleyen iş ilanı: kısa açıklama + mevcut ödeme butonu
-/// (ödeme mantığı değişmedi; market detayındaki aynı bileşen).
-class _PendingPaymentFooter extends ConsumerWidget {
-  const _PendingPaymentFooter({required this.offerId});
-  final String offerId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          AppStrings.listingsPendingPayHint,
-          style: AppTypography.meta.copyWith(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        ListingPaymentButton(
-          listingKind: 'job_offer',
-          listingId: offerId,
-          onPaid: () {
-            ref.invalidate(activeJobOffersProvider);
-            ref.invalidate(myJobOffersProvider);
-          },
-        ),
-      ],
     );
   }
 }

@@ -14,14 +14,9 @@ import 'package:intl/intl.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/relative_time.dart';
 
-/// Kayıt sonrası kısa geri bildirim: ödeme bekleyen ilan "yayında" denmez.
-String listingSavedMessage({
-  required bool isEdit,
-  required bool isPendingPayment,
-}) {
-  if (isPendingPayment) return AppStrings.listingsSavedPendingPayment;
-  return isEdit ? AppStrings.listingsUpdated : AppStrings.listingsPublished;
-}
+/// Kayıt sonrası kısa geri bildirim.
+String listingSavedMessage({required bool isEdit}) =>
+    isEdit ? AppStrings.listingsUpdated : AppStrings.listingsPublished;
 
 class ListingFormat {
   const ListingFormat._();

@@ -18,9 +18,6 @@ import 'package:firin_defter/features/dashboard/screens/role_dashboard_screen.da
 import 'package:firin_defter/features/messaging/providers/messaging_providers.dart';
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -46,17 +43,17 @@ class _WholesalerProfile extends ProfileController {
 class _NoStoreRepo extends LocalB2bRepository {
   @override
   Future<B2bStore> myStore() async => const B2bStore(
-        id: '',
-        name: '',
-        monogram: '?',
-        tagline: '',
-        description: '',
-        categories: [],
-        serviceRegions: [],
-        productCount: 0,
-        campaignCount: 0,
-        isMine: true,
-      );
+    id: '',
+    name: '',
+    monogram: '?',
+    tagline: '',
+    description: '',
+    categories: [],
+    serviceRegions: [],
+    productCount: 0,
+    campaignCount: 0,
+    isMine: true,
+  );
 }
 
 Future<void> _loadFonts() async {
@@ -69,8 +66,9 @@ Future<void> _loadFonts() async {
           ..addFont(Future<ByteData>.value(bold)))
         .load();
   }
-  await (FontLoader('MaterialIcons')..addFont(Future<ByteData>.value(icons)))
-      .load();
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(Future<ByteData>.value(icons))).load();
 }
 
 Future<void> _capture(
@@ -78,9 +76,7 @@ Future<void> _capture(
   required String name,
   required Size size,
   required double textScale,
-  required BusinessPlan plan,
   bool noStore = false,
-  DateTime? launchUntil,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -92,14 +88,10 @@ Future<void> _capture(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        profileControllerProvider.overrideWith((ref) => _WholesalerProfile(ref)),
-        totalUnreadMessagesProvider.overrideWith((ref) => 2),
-        subscriptionRepositoryProvider.overrideWithValue(
-          LocalSubscriptionRepository(
-            plan: plan,
-            supplierLaunchFreeUntil: launchUntil,
-          ),
+        profileControllerProvider.overrideWith(
+          (ref) => _WholesalerProfile(ref),
         ),
+        totalUnreadMessagesProvider.overrideWith((ref) => 2),
         b2bRepositoryProvider.overrideWithValue(
           noStore ? _NoStoreRepo() : LocalB2bRepository(),
         ),
@@ -116,8 +108,9 @@ Future<void> _capture(
   await tester.pump(const Duration(milliseconds: 600));
   await tester.pumpAndSettle();
 
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_captureKey));
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_captureKey),
+  );
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 2);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -132,25 +125,21 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('S1 panel — mağaza var, Premium (lansman), 390x844',
-      (tester) async {
+  testWidgets('S1 panel — mağaza var, 390x844', (tester) async {
     await _capture(
       tester,
       name: 'panel_wholesaler_store_390x844',
       size: const Size(390, 844),
       textScale: 1.0,
-      plan: BusinessPlan.premium,
-      launchUntil: DateTime(2027, 10, 1),
     );
   });
 
-  testWidgets('S1 panel — tam sayfa (uzun), Free plan', (tester) async {
+  testWidgets('S1 panel — tam sayfa (uzun)', (tester) async {
     await _capture(
       tester,
       name: 'panel_wholesaler_store_full_free',
       size: const Size(390, 1500),
       textScale: 1.0,
-      plan: BusinessPlan.free,
     );
   });
 
@@ -160,7 +149,6 @@ void main() {
       name: 'panel_wholesaler_no_store',
       size: const Size(390, 1500),
       textScale: 1.0,
-      plan: BusinessPlan.free,
       noStore: true,
     );
   });
@@ -171,7 +159,6 @@ void main() {
       name: 'panel_wholesaler_320_x1_3',
       size: const Size(320, 1700),
       textScale: 1.3,
-      plan: BusinessPlan.premium,
     );
   });
 }

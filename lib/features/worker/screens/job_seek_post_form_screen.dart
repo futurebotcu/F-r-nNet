@@ -223,7 +223,7 @@ class _JobSeekPostFormScreenState extends ConsumerState<JobSeekPostFormScreen> {
       // İş arama ilanı ücretsiz → ödeme bekleme durumu yok.
       AppFeedback.success(
         context,
-        listingSavedMessage(isEdit: _existing != null, isPendingPayment: false),
+        listingSavedMessage(isEdit: _existing != null),
       );
       Navigator.of(context).pop();
     } catch (_) {

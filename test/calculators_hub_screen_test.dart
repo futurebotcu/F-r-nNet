@@ -2,9 +2,6 @@ import 'package:firin_defter/core/constants/app_strings.dart';
 import 'package:firin_defter/features/bakery_panel/calculators/screens/calculators_hub_screen.dart';
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -175,7 +172,7 @@ void main() {
     expect(daily, lessThan(production));
   });
 
-  // ── Paywall UI V1 — ticari plan kilitleri ──
+  // ── Ücretsiz platform — hiçbir araç kilitli değil ──
   GoRouter routerWithCostProfit() => GoRouter(
     initialLocation: '/calculator',
     routes: [
@@ -193,18 +190,10 @@ void main() {
         builder: (_, __) =>
             const Scaffold(body: Center(child: Text('CostProfit — stub'))),
       ),
-      GoRoute(
-        path: '/plans',
-        builder: (_, __) =>
-            const Scaffold(body: Center(child: Text('Plans — stub'))),
-      ),
     ],
   );
 
-  Future<void> pumpCommercialPlan(
-    WidgetTester tester,
-    BusinessPlan plan,
-  ) async {
+  Future<void> pumpCommercialPlan(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -216,9 +205,6 @@ void main() {
             (ref) =>
                 _FixedProfileController(ref, _profile(AccountType.commercial)),
           ),
-          subscriptionRepositoryProvider.overrideWithValue(
-            LocalSubscriptionRepository(plan: plan),
-          ),
         ],
         child: MaterialApp.router(routerConfig: routerWithCostProfit()),
       ),
@@ -226,23 +212,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('free ticari: Premium aracı (Maliyet/Kâr) tıklanınca paywall', (
-    tester,
-  ) async {
-    await pumpCommercialPlan(tester, BusinessPlan.free);
-    // Lansman modelinde eski Pro aracı merkezi Premium kapısına bağlıdır.
-    expect(find.text(AppStrings.paywallPremiumTag), findsAtLeastNWidgets(1));
+  testWidgets('ticari: Maliyet/Kâr aracı kilitsiz açılır', (tester) async {
+    await pumpCommercialPlan(tester);
+    // Kilit rozeti / paywall yok.
+    expect(find.text('Premium'), findsNothing);
+    expect(find.text('Pro'), findsNothing);
     await tester.tap(find.text(AppStrings.calcCostProfitTitle).first);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('paywall_sheet')), findsOneWidget);
-    // Navigasyon OLMADI (stub ekranı yok).
-    expect(find.text('CostProfit — stub'), findsNothing);
+    expect(find.byKey(const ValueKey('paywall_sheet')), findsNothing);
+    expect(find.text('CostProfit — stub'), findsOneWidget);
   });
 
   testWidgets('free ticari: Free aracı (Hamurdan Ürün) normal açılır', (
     tester,
   ) async {
-    await pumpCommercialPlan(tester, BusinessPlan.free);
+    await pumpCommercialPlan(tester);
     await tester.tap(find.text(AppStrings.calcDoughYieldTitle).first);
     await tester.pumpAndSettle();
     expect(find.text('DoughScreen — stub'), findsOneWidget);
@@ -251,10 +235,10 @@ void main() {
   testWidgets('premium ticari: Pro aracı kilitsiz, normal açılır', (
     tester,
   ) async {
-    await pumpCommercialPlan(tester, BusinessPlan.premium);
+    await pumpCommercialPlan(tester);
     // Kilit rozeti yok.
-    expect(find.text(AppStrings.paywallProTag), findsNothing);
-    expect(find.text(AppStrings.paywallPremiumTag), findsNothing);
+    expect(find.text('Pro'), findsNothing);
+    expect(find.text('Premium'), findsNothing);
     await tester.tap(find.text(AppStrings.calcCostProfitTitle).first);
     await tester.pumpAndSettle();
     expect(find.text('CostProfit — stub'), findsOneWidget);

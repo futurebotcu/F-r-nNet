@@ -3,17 +3,17 @@
 // Amaç: tedarikçi girişte 3 saniyede "bugün ne yapmalıyım"ı görsün.
 // Üç blok, hepsi GERÇEK veriden (mevcut B2B provider'ları; yeni tablo/RPC
 // yok):
-//   1. Mağaza durumu — vitrin kartı + plan rozeti + profil tamamlanma (5 adım).
+//   1. Mağaza durumu — vitrin kartı + profil tamamlanma (5 adım).
 //      Mağaza yoksa tek CTA: "Mağazanı oluştur".
-//   2. Bugün — 4 KPI: ağdaki açık talep · yayında ürün/limit · aktif
-//      kampanya/limit · ilgilenen müşteri. Her biri ilgili Pazar sekmesine gider.
-//   3. Hızlı işlemler — Ürün ekle (paywall) · Kampanya oluştur (paywall) ·
+//   2. Bugün — 4 KPI: ağdaki açık talep · yayında ürün · aktif
+//      kampanya · ilgilenen müşteri. Her biri ilgili Pazar sekmesine gider.
+//   3. Hızlı işlemler — Ürün ekle · Kampanya oluştur ·
 //      Talepleri gör · Mağazayı düzenle.
 //
 // Durumlar: ilk yükleme → skeleton; mağaza hatası → ErrorRetryState (tüm
 // provider'lar invalidate); KPI provider'ı tek tek yüklenirken "—".
 // Yetki: bu widget yalnız AccountType.wholesaler için kurulur (RoleDashboard);
-// yazma kısıtı server-side (RLS + can_add_* helper'ları), paywall UI aynası.
+// yazma yetkisi server-side (RLS: mağaza sahipliği).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,11 +36,6 @@ import '../../b2b_market/models/b2b_product.dart';
 import '../../b2b_market/models/b2b_store.dart';
 import '../../b2b_market/models/supplier_requests_inbox.dart';
 import '../../b2b_market/providers/b2b_providers.dart';
-import '../../subscriptions/models/business_entitlements.dart';
-import '../../subscriptions/models/business_plan.dart';
-import '../../subscriptions/models/supplier_paywall.dart';
-import '../../subscriptions/providers/subscription_providers.dart';
-import '../../subscriptions/widgets/paywall_sheet.dart';
 
 /// Mağaza profili tamamlanma hesabı (saf fonksiyon — test edilebilir).
 ///
@@ -84,7 +79,6 @@ class SupplierPanelHome extends ConsumerWidget {
     // S2 — KPI'lar Talepler sekmesiyle aynı gelen kutusundan: "Yanıt bekleyen"
     // = yanıtlamadığım açık talepler; ağ toplamı yalnız yardımcı metinde.
     final inboxAsync = ref.watch(supplierRequestsInboxProvider);
-    final entitlement = ref.watch(myEntitlementProvider).valueOrNull;
 
     return storeAsync.when(
       skipLoadingOnReload: true,
@@ -112,7 +106,6 @@ class SupplierPanelHome extends ConsumerWidget {
       ),
       data: (store) {
         final products = productsAsync.valueOrNull ?? const <B2bProduct>[];
-        final campaigns = campaignsAsync.valueOrNull ?? const <B2bCampaign>[];
         final hasStore = store.id.isNotEmpty && store.name.trim().isNotEmpty;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,7 +125,6 @@ class SupplierPanelHome extends ConsumerWidget {
                   ? _StoreStatusCard(
                       store: store,
                       completion: SupplierStoreCompletion.of(store, products),
-                      entitlement: entitlement,
                     )
                   : const _NoStoreCard(),
             ),
@@ -143,17 +135,12 @@ class SupplierPanelHome extends ConsumerWidget {
                 products: productsAsync,
                 campaigns: campaignsAsync,
                 inbox: inboxAsync,
-                entitlement: entitlement,
               ),
             ),
             SectionLabel(title: AppStrings.supPanelSectionQuick),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageH),
-              child: _QuickActions(
-                products: products,
-                campaigns: campaigns,
-                entitlement: entitlement,
-              ),
+              child: const _QuickActions(),
             ),
           ],
         );
@@ -167,19 +154,13 @@ class SupplierPanelHome extends ConsumerWidget {
 // ---------------------------------------------------------------------------
 
 class _StoreStatusCard extends StatelessWidget {
-  const _StoreStatusCard({
-    required this.store,
-    required this.completion,
-    required this.entitlement,
-  });
+  const _StoreStatusCard({required this.store, required this.completion});
 
   final B2bStore store;
   final SupplierStoreCompletion completion;
-  final BusinessEntitlements? entitlement;
 
   @override
   Widget build(BuildContext context) {
-    final planLabel = _planLabel(entitlement);
     return PremiumCard(
       key: const ValueKey('supplier_panel_store_card'),
       warm: true,
@@ -219,10 +200,6 @@ class _StoreStatusCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (planLabel != null) ...[
-                const SizedBox(width: AppSpacing.s),
-                _PlanChip(label: planLabel),
-              ],
             ],
           ),
           const SizedBox(height: AppSpacing.l),
@@ -239,39 +216,6 @@ class _StoreStatusCard extends StatelessWidget {
       if (store.categories.isNotEmpty) store.categories.take(2).join(', '),
     ];
     return parts.isEmpty ? AppStrings.supPanelCompletion : parts.join(' · ');
-  }
-
-  static String? _planLabel(BusinessEntitlements? e) {
-    if (e == null) return null;
-    if (e.supplierLaunchFreeActive) return AppStrings.supPanelPlanLaunch;
-    switch (e.supplierEffectivePlan) {
-      case BusinessPlan.premium:
-      case BusinessPlan.pro:
-        return AppStrings.supPanelPlanPremium;
-      case BusinessPlan.free:
-        return AppStrings.supPanelPlanFree;
-    }
-  }
-}
-
-class _PlanChip extends StatelessWidget {
-  const _PlanChip({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppColors.brandLemon,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        style: AppTypography.badge.copyWith(color: AppColors.brandInk),
-      ),
-    );
   }
 }
 
@@ -448,13 +392,11 @@ class _KpiGrid extends StatelessWidget {
     required this.products,
     required this.campaigns,
     required this.inbox,
-    required this.entitlement,
   });
 
   final AsyncValue<List<B2bProduct>> products;
   final AsyncValue<List<B2bCampaign>> campaigns;
   final AsyncValue<SupplierRequestsInbox> inbox;
-  final BusinessEntitlements? entitlement;
 
   @override
   Widget build(BuildContext context) {
@@ -490,7 +432,7 @@ class _KpiGrid extends StatelessWidget {
         key: const ValueKey('supplier_kpi_products'),
         icon: Icons.inventory_2_outlined,
         label: AppStrings.supPanelKpiProducts,
-        value: _withLimit(publishedProducts, entitlement?.supplierProductLimit),
+        value: _n(publishedProducts),
         helper: _countHint(draftProducts, AppStrings.supPanelKpiDrafts),
         onTap: () => context.go(AppRoutes.pazarTab('urunler')),
       ),
@@ -498,7 +440,7 @@ class _KpiGrid extends StatelessWidget {
         key: const ValueKey('supplier_kpi_campaigns'),
         icon: Icons.campaign_outlined,
         label: AppStrings.supPanelKpiCampaigns,
-        value: _withLimit(activeCampaigns, entitlement?.supplierCampaignLimit),
+        value: _n(activeCampaigns),
         helper: _countHint(inactiveCampaigns, AppStrings.supPanelKpiExpired),
         onTap: () => context.go(AppRoutes.pazarTab('kampanyalar')),
       ),
@@ -541,13 +483,6 @@ class _KpiGrid extends StatelessWidget {
   }
 
   static String _n(int? v) => v == null ? '—' : '$v';
-
-  /// "yayında / limit" — limit < 0 (sınırsız) veya bilinmiyorsa yalnız sayı.
-  static String _withLimit(int? count, int? limit) {
-    if (count == null) return '—';
-    if (limit == null || limit < 0) return '$count';
-    return '$count / $limit';
-  }
 
   /// Yardımcı satır: "2 taslak" gibi; sıfır/bilinmiyor → boş (satır gizlenir).
   static String? _countHint(int? n, String suffix) {
@@ -643,42 +578,13 @@ class _KpiTile extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _QuickActions extends ConsumerWidget {
-  const _QuickActions({
-    required this.products,
-    required this.campaigns,
-    required this.entitlement,
-  });
-
-  final List<B2bProduct> products;
-  final List<B2bCampaign> campaigns;
-  final BusinessEntitlements? entitlement;
+  const _QuickActions();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void addProduct() {
-      // Limit dolduysa paywall; entitlement henüz yoksa form açılır (server
-      // yine korur — Mağazam sekmesiyle aynı kural).
-      final e = entitlement;
-      final lock = e == null
-          ? null
-          : SupplierPaywall.productLock(e, products.length);
-      if (lock != null) {
-        showPaywallSheet(context, lock);
-        return;
-      }
-      context.push(AppRoutes.b2bProductNew);
-    }
+    void addProduct() => context.push(AppRoutes.b2bProductNew);
 
-    void addCampaign() {
-      final e = entitlement;
-      final active = campaigns.where((c) => c.isActive).length;
-      final lock = e == null ? null : SupplierPaywall.campaignLock(e, active);
-      if (lock != null) {
-        showPaywallSheet(context, lock);
-        return;
-      }
-      context.push(AppRoutes.b2bCampaignNew);
-    }
+    void addCampaign() => context.push(AppRoutes.b2bCampaignNew);
 
     return Column(
       children: [

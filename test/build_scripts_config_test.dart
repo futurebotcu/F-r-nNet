@@ -17,17 +17,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-String _read(String relativePath) =>
-    File(relativePath).readAsStringSync();
+String _read(String relativePath) => File(relativePath).readAsStringSync();
 
 void main() {
   group('Build config hardening — scripts/build_debug_supabase_apk.ps1', () {
     const path = 'scripts/build_debug_supabase_apk.ps1';
 
     test('Dosya mevcut', () {
-      expect(File(path).existsSync(), isTrue,
-          reason: 'Debug APK için Supabase-aware script eklenmiş olmalı '
-              '(plain `flutter build apk --debug` kullanımını engeller).');
+      expect(
+        File(path).existsSync(),
+        isTrue,
+        reason:
+            'Debug APK için Supabase-aware script eklenmiş olmalı '
+            '(plain `flutter build apk --debug` kullanımını engeller).',
+      );
     });
 
     test('SUPABASE_URL ve SUPABASE_ANON_KEY presence check yapıyor', () {
@@ -60,10 +63,17 @@ void main() {
         r'Write-(Host|Output)\s+.*\$key\b',
         caseSensitive: false,
       );
-      expect(urlEcho.hasMatch(src), isFalse,
-          reason: 'Script SUPABASE_URL değerini Write-Host/Output ile basmamalı');
-      expect(keyEcho.hasMatch(src), isFalse,
-          reason: 'Script SUPABASE_ANON_KEY değerini Write-Host/Output ile basmamalı');
+      expect(
+        urlEcho.hasMatch(src),
+        isFalse,
+        reason: 'Script SUPABASE_URL değerini Write-Host/Output ile basmamalı',
+      );
+      expect(
+        keyEcho.hasMatch(src),
+        isFalse,
+        reason:
+            'Script SUPABASE_ANON_KEY değerini Write-Host/Output ile basmamalı',
+      );
       // Aksine "present: yes" pattern'i bekleniyor:
       expect(src.contains('SUPABASE_URL present:'), isTrue);
       expect(src.contains('SUPABASE_ANON_KEY present:'), isTrue);
@@ -71,8 +81,11 @@ void main() {
 
     test('Flutter exit code\'unu koruyor', () {
       final src = _read(path);
-      expect(src.contains(r'$LASTEXITCODE'), isTrue,
-          reason: 'Flutter build fail ederse script de fail etmeli');
+      expect(
+        src.contains(r'$LASTEXITCODE'),
+        isTrue,
+        reason: 'Flutter build fail ederse script de fail etmeli',
+      );
     });
   });
 
@@ -81,20 +94,23 @@ void main() {
       final src = _read('scripts/run_supabase_android.ps1');
       expect(src.contains('--dart-define=SUPABASE_URL='), isTrue);
       expect(src.contains('--dart-define=SUPABASE_ANON_KEY='), isTrue);
-      expect(src.contains('--dart-define=REVENUECAT_ANDROID_API_KEY='), isTrue);
-      expect(src.contains(r"$config['REVENUECAT_ANDROID_API_KEY']"), isTrue);
-      expect(src.contains('REVENUECAT_ANDROID_API_KEY present:'), isTrue);
+      // Ücretsiz platform: RevenueCat anahtarı artık okunmaz/zorunlu değil.
+      expect(src.contains('REVENUECAT'), isFalse);
       expect(src.contains('IsNullOrWhiteSpace'), isTrue);
       expect(src.contains('exit 1'), isTrue);
       // Secret echo yok:
       expect(
-        RegExp(r'Write-(Host|Output)\s+.*\$url\b', caseSensitive: false)
-            .hasMatch(src),
+        RegExp(
+          r'Write-(Host|Output)\s+.*\$url\b',
+          caseSensitive: false,
+        ).hasMatch(src),
         isFalse,
       );
       expect(
-        RegExp(r'Write-(Host|Output)\s+.*\$key\b', caseSensitive: false)
-            .hasMatch(src),
+        RegExp(
+          r'Write-(Host|Output)\s+.*\$key\b',
+          caseSensitive: false,
+        ).hasMatch(src),
         isFalse,
       );
     });
@@ -103,24 +119,20 @@ void main() {
       final src = _read('scripts/build_release_supabase_aab.ps1');
       expect(src.contains('--dart-define=SUPABASE_URL='), isTrue);
       expect(src.contains('--dart-define=SUPABASE_ANON_KEY='), isTrue);
-      expect(src.contains('--dart-define=REVENUECAT_ANDROID_API_KEY='), isTrue);
-      expect(src.contains(r"$config['REVENUECAT_ANDROID_API_KEY']"), isTrue);
-      expect(src.contains('REVENUECAT_ANDROID_API_KEY present:'), isTrue);
+      // Ücretsiz platform: RevenueCat anahtarı artık okunmaz/zorunlu değil.
+      expect(src.contains('REVENUECAT'), isFalse);
       expect(src.contains('IsNullOrWhiteSpace'), isTrue);
       expect(src.contains('exit 1'), isTrue);
       expect(
-        RegExp(r'Write-(Host|Output)\s+.*\$url\b', caseSensitive: false)
-            .hasMatch(src),
-        isFalse,
-      );
-      expect(
-        RegExp(r'Write-(Host|Output)\s+.*\$key\b', caseSensitive: false)
-            .hasMatch(src),
+        RegExp(
+          r'Write-(Host|Output)\s+.*\$url\b',
+          caseSensitive: false,
+        ).hasMatch(src),
         isFalse,
       );
       expect(
         RegExp(
-          r'Write-(Host|Output)\s+.*\$revenueCatAndroidKey\b',
+          r'Write-(Host|Output)\s+.*\$key\b',
           caseSensitive: false,
         ).hasMatch(src),
         isFalse,

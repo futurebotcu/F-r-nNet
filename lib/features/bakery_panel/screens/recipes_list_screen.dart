@@ -13,12 +13,6 @@ import '../../../core/widgets/error_retry_state.dart';
 import '../../../core/widgets/premium/premium_card.dart';
 import '../../../core/widgets/premium/premium_list_skeleton.dart';
 import '../../../core/widgets/premium/premium_scaffold.dart';
-import '../../profile/models/bakery_profile.dart';
-import '../../profile/providers/profile_provider.dart';
-import '../../subscriptions/models/business_entitlements.dart';
-import '../../subscriptions/models/feature_lock.dart';
-import '../../subscriptions/providers/subscription_providers.dart';
-import '../../subscriptions/widgets/paywall_sheet.dart';
 import '../models/recipe_record.dart';
 import '../providers/bakery_providers.dart';
 import 'recipe_visibility_badge.dart';
@@ -31,39 +25,18 @@ import 'recipe_visibility_badge.dart';
 class RecipesListScreen extends ConsumerWidget {
   const RecipesListScreen({super.key});
 
-  /// Reçete limiti dolduysa paywall açar; değilse yeni reçete ekranına gider.
-  /// Server-side `can_add_recipe` zaten korur — bu yalnız temiz UX.
-  void _addRecipe(BuildContext context, BusinessEntitlements? e, int count) {
-    if (e != null && !e.canAddRecipe(count)) {
-      showPaywallSheet(
-        context,
-        e.isFree ? FeatureLock.recipeFree : FeatureLock.recipePro,
-      );
-      return;
-    }
-    context.push(AppRoutes.recipeNew);
-  }
+  void _addRecipe(BuildContext context) => context.push(AppRoutes.recipeNew);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(recipesListProvider);
-    // Reçete limiti YALNIZ ticari kullanıcıya uygulanır; bireysel/toptancı
-    // pass-through (server can_add_recipe de öyle). Aksi bireysel regresyon.
-    final isCommercial =
-        ref.watch(profileControllerProvider)?.accountType ==
-        AccountType.commercial;
-    final entitlements = isCommercial
-        ? ref.watch(myEntitlementProvider).valueOrNull
-        : null;
-    final count = async.valueOrNull?.length ?? 0;
-
     return PremiumScaffold(
       appBar: AppBar(
         title: const Text('Reçetelerim'),
         actions: [
           IconButton(
             tooltip: 'Yeni reçete',
-            onPressed: () => _addRecipe(context, entitlements, count),
+            onPressed: () => _addRecipe(context),
             icon: const Icon(Icons.add_rounded),
           ),
         ],
@@ -103,7 +76,7 @@ class RecipesListScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addRecipe(context, entitlements, count),
+        onPressed: () => _addRecipe(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Yeni reçete'),
         backgroundColor: AppColors.brandLemon,

@@ -121,7 +121,6 @@ import '../../features/safety/screens/blocked_users_screen.dart';
 import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/data_info_screen.dart';
 import '../../features/settings/screens/support_screen.dart';
-import '../../features/subscriptions/screens/plans_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -219,7 +218,7 @@ class AppRoutes {
   // Borç & Gider Defteri mini-app (ticari/fırın kullanıcı).
   static const String debtExpense = '/debt-expense';
 
-  // Ticari İşletme Paketleri (Paywall UI V1 — bilgilendirme; ödeme yok).
+  // Eski Paketler rotası — yalnız Panel yönlendirmesi (ücretsiz platform).
   static const String plans = '/plans';
 
   // Bayi Yönetimi sub-routes
@@ -469,9 +468,7 @@ GoRouter createRouter({bool Function()? isAuthed}) {
             path: AppRoutes.pazar,
             pageBuilder: (_, state) => _noTransition(
               state,
-              B2bShellScreen(
-                initialTab: state.uri.queryParameters['tab'],
-              ),
+              B2bShellScreen(initialTab: state.uri.queryParameters['tab']),
             ),
           ),
           GoRoute(
@@ -589,10 +586,7 @@ GoRouter createRouter({bool Function()? isAuthed}) {
             SocialProfilePage(userId: state.pathParameters['userId']!),
       ),
       // FırınNet Akademi — bot içerikleri toplu sayfası.
-      GoRoute(
-        path: AppRoutes.academy,
-        builder: (_, __) => const AcademyPage(),
-      ),
+      GoRoute(path: AppRoutes.academy, builder: (_, __) => const AcademyPage()),
       // F2 — Followers list (`/u/:userId/followers`).
       GoRoute(
         path: '${AppRoutes.userPublicProfile}/:userId/followers',
@@ -666,7 +660,9 @@ GoRouter createRouter({bool Function()? isAuthed}) {
         path: AppRoutes.settingsSupport,
         builder: (_, __) => const SupportScreen(),
       ),
-      GoRoute(path: AppRoutes.plans, builder: (_, __) => const PlansScreen()),
+      // Ücretsiz platform: Paketler ekranı kaldırıldı. Eski bildirim/derin
+      // bağlantılar boş sayfaya düşmesin diye Panel'e yönlenir.
+      GoRoute(path: AppRoutes.plans, redirect: (_, __) => AppRoutes.panel),
       GoRoute(
         path: AppRoutes.settingsDataInfo,
         builder: (_, __) => const DataInfoScreen(),

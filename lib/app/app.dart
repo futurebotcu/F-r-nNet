@@ -1,15 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
 import '../core/constants/app_strings.dart';
+import '../core/update/client_update_gate.dart';
 import '../features/auth/models/auth_user.dart';
 import '../features/auth/providers/auth_providers.dart';
 import '../features/notifications/push/push_notification_service.dart';
-import '../features/payments/providers/payment_providers.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
@@ -26,8 +24,7 @@ class _FirinNetAppState extends ConsumerState<FirinNetApp> {
   // aksi halde gerçek oturum (guest sayılmaz) şartı.
   late final _router = createRouter(
     isAuthed: () =>
-        !AppConfig.supabaseEnabled ||
-        ref.read(currentAuthUserProvider) != null,
+        !AppConfig.supabaseEnabled || ref.read(currentAuthUserProvider) != null,
   );
 
   @override
@@ -39,16 +36,6 @@ class _FirinNetAppState extends ConsumerState<FirinNetApp> {
       if (!mounted) return;
       if (ref.read(currentAuthUserProvider) != null) {
         PushNotificationService.registerForUser();
-      }
-      final userId = ref.read(currentAuthUserProvider)?.id;
-      if (userId != null) {
-        // Çevrimdışı configure/logIn istisnası işlenmemiş async hata olmasın.
-        unawaited(
-          ref
-              .read(paymentServiceProvider)
-              .initialize(userId: userId)
-              .catchError((Object _) {}),
-        );
       }
     });
   }
@@ -64,11 +51,6 @@ class _FirinNetAppState extends ConsumerState<FirinNetApp> {
       // FN-AUDIT-008 — oturum değişince (login/logout) router guard'ı yeniden
       // değerlendir: çıkışta korumalı ekranda kalan kullanıcı /auth'a düşer.
       if (prev?.id != next?.id) {
-        final paymentService = ref.read(paymentServiceProvider);
-        unawaited(paymentService.setUser(next?.id));
-        if (next?.id != null) {
-          unawaited(paymentService.initialize(userId: next?.id));
-        }
         _router.refresh();
       }
     });
@@ -80,6 +62,9 @@ class _FirinNetAppState extends ConsumerState<FirinNetApp> {
       themeMode: ThemeMode.light,
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
+      // Güncelleme önerisi içeriğin üstünde; varsayılan 'ok' → hiçbir şey göstermez.
+      builder: (context, child) =>
+          ClientUpdateGate(child: child ?? const SizedBox.shrink()),
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],
       localizationsDelegates: const [

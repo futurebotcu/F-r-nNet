@@ -44,7 +44,7 @@ class SupabaseMarketListingRepository implements MarketListingRepository {
       'equipment_included, has_license, area_m2, '
       'contact_phone, contact_whatsapp, view_count, '
       // V1 Market M2 controlled-data fix
-      'country_code, city_code, district_code, fee_status, expires_at';
+      'country_code, city_code, district_code, expires_at';
 
   static const String _mediaColumns =
       'id, listing_id, owner_id, storage_path, sort_order, '

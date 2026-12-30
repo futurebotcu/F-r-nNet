@@ -11,7 +11,7 @@
 | iOS klasörü | ✅ var (Flutter scaffold) |
 | Bundle ID | `com.firinnet.firinDefter` |
 | Display name | FırınNet |
-| Version / build | 0.1.0 / 1 |
+| Version / build | 1.2.0 / 4 (pubspec.yaml) |
 | Deployment target | iOS 13.0 |
 | URL scheme (deep link) | `firinnet://` (Supabase OAuth callback) |
 | Info.plist izinleri | ✅ Camera + PhotoLibrary + PhotoLibraryAdd (Sprint 1'de eklendi) |

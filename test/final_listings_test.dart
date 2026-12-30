@@ -14,7 +14,6 @@ import 'package:firin_defter/core/constants/app_strings.dart';
 import 'package:firin_defter/core/widgets/app_network_image.dart';
 import 'package:firin_defter/core/widgets/listing_phone_cta.dart';
 import 'package:firin_defter/core/widgets/premium/job_opportunity_card.dart';
-import 'package:firin_defter/features/auth/models/auth_user.dart';
 import 'package:firin_defter/features/auth/providers/auth_providers.dart';
 import 'package:firin_defter/features/dealers/models/dealer.dart';
 import 'package:firin_defter/features/dealers/providers/dealer_providers.dart';
@@ -28,15 +27,8 @@ import 'package:firin_defter/features/marketplace/repositories/local_market_list
 import 'package:firin_defter/features/marketplace/screens/market_listing_form_screen.dart';
 import 'package:firin_defter/features/marketplace/screens/marketplace_detail_screen.dart';
 import 'package:firin_defter/features/marketplace/widgets/marketplace_listing_card.dart';
-import 'package:firin_defter/features/payments/data/fake_payment_service.dart';
-import 'package:firin_defter/features/payments/providers/payment_providers.dart';
-import 'package:firin_defter/features/payments/widgets/plan_purchase_actions.dart';
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
-import 'package:firin_defter/features/subscriptions/screens/plans_screen.dart';
 import 'package:firin_defter/features/worker/screens/job_seek_post_form_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -344,53 +336,6 @@ void main() {
             ],
           );
           expect(tester.takeException(), isNull);
-        });
-
-        testWidgets('Paketler + satın alma aksiyonları', (tester) async {
-          await _pump(
-            tester,
-            const PlansScreen(),
-            width: w,
-            scale: s,
-            height: 2600,
-            overrides: [
-              profileControllerProvider.overrideWith(
-                (ref) => _SeededProfile(ref, AccountType.commercial),
-              ),
-              subscriptionRepositoryProvider.overrideWithValue(
-                LocalSubscriptionRepository(plan: BusinessPlan.free),
-              ),
-            ],
-          );
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          expect(find.byKey(const ValueKey('plans_legal_links')), findsOne);
-          expect(find.text(AppStrings.legalTermsTitle), findsOneWidget);
-          expect(find.text(AppStrings.legalPrivacyTitle), findsOneWidget);
-
-          await _pump(
-            tester,
-            const Scaffold(
-              body: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: PlanPurchaseActions(account: AccountType.commercial),
-              ),
-            ),
-            width: w,
-            scale: s,
-            overrides: [
-              currentAuthUserProvider.overrideWithValue(
-                const AuthUser(id: 'u1', email: 'u@test.local'),
-              ),
-              paymentServiceProvider.overrideWithValue(
-                FakePaymentService(available: true),
-              ),
-            ],
-          );
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          expect(find.byKey(const ValueKey('buy_premium_yearly')), findsOne);
-          expect(find.byKey(const ValueKey('restore_purchases')), findsOne);
         });
 
         testWidgets('hızlı tahsilat sheet', (tester) async {

@@ -614,8 +614,7 @@ class AppStrings {
 
   // Topluluk sekmesi (Feed + Gruplar)
   static const String communityTitle = 'Topluluk';
-  static const String communitySubtitle =
-      'Fırıncıların gündemi ve grupları';
+  static const String communitySubtitle = 'Fırıncıların gündemi ve grupları';
   static const String communitySegFeed = 'Genel Akış';
   static const String communitySegGroups = 'Gruplar';
 
@@ -1719,256 +1718,14 @@ class AppStrings {
   static const String ledgerTaskStatusOpen = 'Açık';
   static const String ledgerTaskStatusDone = 'Tamamlandı';
 
-  // ── Ticari İşletme Paywall UI V1 ──
-  // Plan etiketleri.
-  static const String planFreeLabel = 'Free';
-  static const String planProLabel = 'Pro';
-  static const String planPremiumLabel = 'Premium';
-  static const String planTrialLabel = 'Ücretsiz Kullanım';
-  // Panel plan/trial kartı.
-  static const String planCardTrialTitle = 'Premium — Ücretsiz Kullanım';
-  static const String planCardTrialDaysLeft = 'gün kaldı';
-  static const String planCardTrialSub =
-      'Ücretsiz kullanım boyunca Premium özellikleri kullanabilirsin.';
-  static const String planCardFreeTitle = 'Free plan';
-  static const String planCardFreeSub =
-      'Temel Fırın Defteri, 5 reçete ve temel hesaplamalar açık.';
-  static const String planCardProTitle = 'Pro plan';
-  static const String planCardProSub =
-      'Bayi Defteri, Borç-Gider, 50 reçete ve gelişmiş raporlar açık.';
-  static const String planCardPremiumTitle = 'Premium plan';
-  static const String planCardPremiumSub =
-      'Şube, şoförlü bayi, sınırsız reçete ve tüm raporlar açık.';
-  static const String planCardViewPlans = 'Paketleri incele';
-  // Planlar ekranı.
-  static const String plansTitle = 'Paketler';
-  static const String plansSubtitle =
-      'Premium özellikler için aylık veya yıllık paketi seç. İlk 3 ay ücretsiz kullanım kart gerektirmez.';
-  static const String plansTrialBanner =
-      'Ücretsiz kullanım boyunca tüm Premium özellikler açık.';
-  static const String plansSupportCta = 'Destek ile iletişime geç';
-  static const String plansComingSoon = 'Google Play ile satın al';
-  static const String plansTrialCta = 'İlk 3 ay ücretsiz kullan';
-  // Store ödeme (RevenueCat).
-  static const String storePaymentPreparing = 'Mağaza ödemeleri hazırlanıyor.';
-  static const String storePaymentSuccess =
-      'Ödemen alındı. Paketin birkaç saniye içinde açılacak.';
-  static const String storePaymentFailed = 'Ödeme tamamlanmadı.';
-  static const String storePaymentRestoreCta = 'Satın alımları geri yükle';
-  static const String storePaymentRestored = 'Satın alımlar geri yüklendi.';
-  static const String storePurchaseProCta = 'Aylık Premium';
-  static const String storePurchasePremiumCta = 'Yıllık Premium';
-  static const String storeListingPayCta = 'Öde ve yayınla (50 TL)';
-  static const String plansCurrentBadge = 'Mevcut';
-  // Plan özellik listeleri (planlar ekranı).
-  static const String planFreeFeatures =
-      'Fırın Defteri temel · 7 gün rapor · 5 reçete · 8 temel hesaplama · '
-      'B2B alıcı ve Anlaşmalı İş Yerleri';
-  static const String planProFeatures =
-      'Borç-Gider · Bayi Defteri (sınırsız bayi, tek kullanıcı) · 50 reçete · '
-      '~19 hesaplama · 30 gün rapor · ürün bazlı özet';
-  static const String planPremiumFeatures =
-      'Şube Yönetimi · şoförlü/ekipli bayi operasyonu · sınırsız reçete · '
-      'tüm hesaplamalar · sınırsız geçmiş · ileri raporlar';
-  // Paywall sheet genel.
-  static const String paywallUpgradeCta = 'Paketleri incele';
-
-  /// Paywall alt notu: temel özellikler her zaman ücretsizdir.
-  static const String paywallBasicsStayFree =
-      'Temel özellikler her zaman ücretsiz kalır.';
-
-  /// Paywall lansman fiyat satırı: '$paywallLaunchPricePrefix{gün}'
-  /// '$paywallLaunchPriceSuffix' (tarih server config'inden, İstanbul günü).
-  static const String paywallLaunchPricePrefix = 'Lansman fiyatı ';
-  static const String paywallLaunchPriceSuffix =
-      ' tarihine kadar geçerlidir.';
-  static const String planLaunchPromoLabel = 'Ücretsiz Kullanım';
-  static const String planLaunchPromoTitle =
-      'Premium — Ücretsiz Kullanım';
-  static const String planLaunchPromoSub =
-      'Tüm Premium özellikler ücretsiz kullanım boyunca açık.';
-  static const String plansLaunchSubtitle =
-      'Premium özellikler için aylık veya yıllık paketi seç.';
-  static const String plansLaunchTrialCta =
-      'Onayın olmadan ücret alınmaz; kart bilgisi istenmez.';
-  static const String plansStoreReady =
-      'Satın alma Google Play üzerinden güvenli şekilde yapılır.';
-  static const String storePurchaseMonthlyCta = 'Aylık Premium';
-  static const String storePurchaseYearlyCta = 'Yıllık Premium';
-  static const String storePurchaseYearlySavings = '2 Ay Bizden';
-  static const String listingLaunchFreeBody =
-      'Lansman döneminde ilan yayınlama ücretsizdir. Ödeme ekranı açılmaz.';
-  static const String paywallProTag = 'Pro';
-  static const String paywallPremiumTag = 'Premium';
-  // Modül paywall metinleri.
-  static const String paywallBranchesTitle = 'Şube Yönetimi Premium’da açılır.';
-  static const String paywallBranchesBody =
-      'Şube, personel, süreç ve aktivite takibi için Premium’a geç.';
-  static const String paywallDealerBookTitle =
-      'Bayi Defteri Premium’da açılır.';
-  static const String paywallDealerBookBody =
-      'Pro’da sınırsız bayi defteri tutabilir, tahsilat/iade/hareketleri '
-      'yönetebilirsin. (Bayi Defteri tek kullanıcı/işletme sahibi '
-      'kullanımıyla açıktır; bayi sayısı sınırsızdır.)';
-  static const String paywallDealerDriverTitle =
-      'Şoförlü ve ekipli bayi operasyonu Premium’da açılır.';
-  static const String paywallDealerDriverBody =
-      'Şoför daveti, atama ve scoped erişim Premium paketindedir.';
-  static const String paywallDebtExpenseTitle =
-      'Borç-Gider kayıtları Premium’da açılır.';
-  static const String paywallDebtExpenseBody =
-      'Borç, gider ve personel ödeme kayıtlarını Pro veya Premium ile '
-      'takip et.';
-  static const String paywallRecipeFreeTitle =
-      '5 reçeteye kadar ücretsiz kullanabilirsin.';
-  static const String paywallRecipeFreeBody =
-      'Daha fazla reçete için Premium’a geç.';
-  static const String paywallRecipeProTitle =
-      'Sınırsız reçete Premium’da açılır.';
-  static const String paywallRecipeProBody =
-      'Sınırsız reçete için Premium’a geç.';
-  static const String paywallCalcProTitle = 'Bu hesaplama Premium’da açılır.';
-  static const String paywallCalcPremiumTitle =
-      'Bu hesaplama Premium’da açılır.';
-  static const String paywallCalcBody =
-      'Daha fazla karar-odaklı hesaplama için paketi yükseltin.';
-  static const String paywallReportProTitle =
-      'Gelişmiş raporlar Premium’da açılır.';
-  static const String paywallReportPremiumTitle =
-      'Sınırsız geçmiş Premium’da açılır.';
-  static const String paywallReportBody =
-      'Daha uzun rapor geçmişi için paketi yükseltin.';
-
-  // ── İlan Ücretlendirme V1 ──
-  static const String listingFeeFreeSeek = 'İş arama ilanları ücretsizdir.';
-  static const String listingFeeFreePlan =
-      'Planınla ilan yayınlama ücretsiz.';
-  static const String listingFeePaidTitle =
-      'Bu ilan türü 50 TL yayın ücretlidir.';
-  static const String listingFeePaidBody =
-      'Ödeme tamamlandıktan sonra ilan yayına alınır. Pro ve Premium ticari '
-      'işletmeler ilanları ücretsiz yayınlar.';
-  static const String listingFeeSupplierBody =
-      'Tedarikçi ilanları 50 TL yayın ücretlidir. Ödeme onayından sonra '
-      'yayınlanır.';
-  static const String listingFeeIndividualBody =
-      'Ekipman ve işyeri devri ilanları 50 TL’dir. Ödeme onayından sonra '
-      'yayınlanır.';
-  static const String listingFeePendingBadge = 'Ödeme bekliyor';
-  static const String listingFeePendingNotice =
-      'İlanın ödeme onayından sonra yayınlanır. Ödeme için destek ile '
-      'iletişime geç.';
-  static const String listingFeePendingSupportCta = 'Destek ile iletişime geç';
-
-  // ── Tedarikçi / Toptancı Paywall UI V1 ──
-  static const String supPlanFreeTitle = 'Free tedarikçi';
-  static const String supPlanFreeSub =
-      '1 ürün, ayda 3 teklif cevabı; ilanlar lansmanda ücretsiz.';
-  static const String supPlanProTitle = 'Eski Pro tedarikçi';
-  static const String supPlanProSub =
-      '5 ürün, 3 kampanya, 20 teklif cevabı/ay ve ücretsiz ilanlar.';
-  static const String supPlanPremiumTitle = 'Premium tedarikçi';
-  static const String supPlanPremiumSub =
-      'Sınırsız ürün, kampanya ve teklif cevabı.';
-  static const String supPlanTrialTitle = 'Premium — Ücretsiz Kullanım';
-  static const String supPlanTrialSub =
-      'Tedarikçi Premium özellikleri ücretsiz kullanım boyunca açık.';
-  static const String supQuotaProducts = 'Ürün';
-  static const String supQuotaCampaigns = 'Kampanya';
-  static const String supQuotaReplies = 'Aylık teklif cevabı';
-  static const String supQuotaUnlimited = 'Sınırsız';
-  static const String supQuotaReplyExhausted = 'Bu ayki hakkın doldu';
-  static const String supPaywallProductFreeTitle =
-      'Free tedarikçiler 1 ürün yayınlayabilir.';
-  static const String supPaywallProductFreeBody =
-      'Daha fazla ürün için Premium’a geç. Premium’da sınırsız ürün '
-      'yayınlayabilirsin.';
-  static const String supPaywallProductProTitle =
-      'Sınırsız ürün Premium’da açılır.';
-  static const String supPaywallProductProBody =
-      'Sınırsız ürün için Premium’a geç.';
-  static const String supPaywallCampaignFreeTitle =
-      'Kampanya yayınlama Premium’da açılır.';
-  static const String supPaywallCampaignFreeBody =
-      'Premium’da sınırsız kampanya yayınlayabilirsin.';
-  static const String supPaywallCampaignProTitle =
-      'Sınırsız kampanya Premium’da açılır.';
-  static const String supPaywallCampaignProBody =
-      'Sınırsız kampanya için Premium’a geç.';
-  static const String supPaywallReplyFreeTitle =
-      'Free tedarikçiler ayda 3 teklif cevabı verebilir.';
-  static const String supPaywallReplyFreeBody =
-      'Daha fazla teklif cevabı için Premium’a geç.';
-  static const String supPaywallReplyProTitle =
-      'Sınırsız teklif cevabı Premium’da açılır.';
-  static const String supPaywallReplyProBody =
-      'Sınırsız teklif cevabı için Premium’a geç.';
-  static const String supErrorProductQuota = 'Ürün kotan doldu.';
-  static const String supErrorCampaignQuota = 'Kampanya kotan doldu.';
-  static const String supErrorReplyQuota =
-      'Bu ayki teklif cevabı hakkın doldu.';
-  static const String supPlanFreeFeatures =
-      '1 ürün · kampanya yok · ayda 3 teklif cevabı · ilanlar ücretsiz';
-  static const String supPlanProFeatures =
-      '5 ürün · 3 kampanya · ayda 20 teklif cevabı · ilanlar ücretsiz';
-  static const String supPlanPremiumFeatures =
-      'sınırsız ürün · sınırsız kampanya · sınırsız teklif cevabı · '
-      'ilanlar ücretsiz';
-
-  // ── Tedarikçi Lansman Kampanyası (ortak bitiş tarihli ücretsiz dönem) ──
-  static const String supplierLaunchGiftTitle =
-      'Tedarikçilere özel lansman hediyesi';
-
-  /// Vurgulu tarih satırı: '{son ücretsiz gün} $supplierLaunchGiftFreeSuffix'
-  /// (ör. "30 Eylül 2027 günü sonuna kadar tamamen ücretsiz").
-  static const String supplierLaunchGiftFreeSuffix =
-      'günü sonuna kadar tamamen ücretsiz';
-  static const String supplierLaunchGiftBody =
-      "FırınNet'in tedarikçilere sunduğu tüm özellikleri lansmana özel "
-      'ücretsiz kullan.';
-  static const String supplierLaunchGiftContinueInfo =
-      'Ücretsiz dönem sona ermeden önce sana hatırlatma yapacak, devam '
-      'edebileceğin paketleri ve fiyatlarını bildireceğiz. Dilersen sana '
-      'uygun paketi seçerek ücretli devam edebilirsin.';
-  static const String supplierLaunchGiftAssurance =
-      'Onayın olmadan ücret alınmaz veya ücretli abonelik başlatılmaz.';
-  static const String supplierLaunchGiftCta = 'Ücretsiz kullanmaya başla';
-  static const String supplierLaunchPlanTitle = 'Tedarikçi Premium';
-
-  /// Plan kartı/banner alt metni: '{son ücretsiz gün}
-  /// $supplierLaunchFreeUntilSuffix'.
-  static const String supplierLaunchFreeUntilSuffix =
-      'günü sonuna kadar ücretsiz';
-  static const String supplierLaunchDetailsCta = 'Kampanya detayları';
-  static const String supplierPriceComingSoon =
-      'Paket fiyatları ücretsiz dönem bitmeden açıklanacak';
-
-  // ── Bireysel Lansman Bilgilendirmesi (ücretsiz dönem, satın alma yok) ──
-  static const String individualLaunchTitle = 'FırınNet senin için ücretsiz';
-
-  /// Vurgulu tarih satırı: '{son ücretsiz gün} $individualLaunchFreeSuffix'
-  /// (ör. "30 Eylül 2027 günü sonuna kadar tamamen ücretsiz").
-  static const String individualLaunchFreeSuffix =
-      'günü sonuna kadar tamamen ücretsiz';
-  static const String individualLaunchBody =
-      "Bu tarihe kadar FırınNet'in tüm özelliklerini tamamen ücretsiz "
-      'kullanabilirsin. Bu süre boyunca hiçbir özellik ücretli olmayacak.';
-  static const String individualLaunchAssurance =
-      'İleride yeni ücretli özellikler eklenirse sana önceden haber '
-      'vereceğiz. Mevcut ücretsiz özelliklerin ücretli hale gelmesi için '
-      'önce bilgilendirileceksin; onayın olmadan hiçbir ücret alınmaz.';
-  static const String individualLaunchCta = 'Anladım';
-
-  /// Plan ekranı kalıcı notu: '{son ücretsiz gün}$individualLaunchNoteSuffix'.
-  static const String individualLaunchNoteSuffix =
-      " günü sonuna kadar FırınNet'in tüm özellikleri senin için ücretsiz; "
-      'onayın olmadan hiçbir ücret alınmaz.';
+  // ── Tedarikçi teklif cevabı ──
+  static const String supErrorReplyNotAccepted =
+      'Bu talep artık teklif kabul etmiyor.';
 
   // ── FırınNet Akademi (bot içerikleri + toplu profil sayfası) ──
   // ── Sosyal/ekran tasarım geçişi ──
   static const String chatComposerHint = 'Mesaj yaz…';
   static const String moreActionsTooltip = 'Diğer';
-  static const String paywallNotNow = 'Şimdi değil';
   static const String authShowPassword = 'Şifreyi göster';
   static const String authHidePassword = 'Şifreyi gizle';
   static const String feedCaptionSeeMore = 'devamını gör';
@@ -2066,8 +1823,7 @@ class AppStrings {
   static const String academyAiBadge = 'Akademi • AI';
   static const String academyRecipesTitle = 'Akademi Tarifleri';
   static const String academyRecipeBadge = 'TARİF • AI DENETİMLİ';
-  static const String academyRecipeIngredients =
-      'Malzemeler (fırıncı yüzdesi)';
+  static const String academyRecipeIngredients = 'Malzemeler (fırıncı yüzdesi)';
   static const String academyRecipeSteps = 'İşlem sırası';
   static const String academyHumorBadge = 'Mizah • AI';
   static const String academyFilterAll = 'Tümü';
@@ -2089,76 +1845,6 @@ class AppStrings {
   static const String academyBotDmClosed =
       'Bu Akademi botu mesaj almıyor; içeriklerine Akademi sayfasından '
       'ulaşabilirsin.';
-
-  // ── Ticari Lansman Modeli (kayıt bazlı 1 ay ücretsiz + lansman fiyatı) ──
-  /// Hoş geldin başlığı: '$commercialWelcomePrefix{son gün}'
-  /// ' $commercialWelcomeSuffix'.
-  static const String commercialWelcomePrefix =
-      '1 ay boyunca tüm Premium özellikler ücretsiz — ';
-  static const String commercialWelcomeSuffix = 'gününe kadar.';
-
-  /// Bitişe yaklaşırken (son 3 gün): '{N} $commercialEndingDays{son gün}…'.
-  static const String commercialEndingPrefix =
-      'Ücretsiz Premium dönemin bitmesine ';
-  static const String commercialEndingMid = ' gün kaldı — ';
-
-  static const String commercialBasicsHeader =
-      'Ücretsiz dönemden sonra temel özellikler her zaman ücretsiz kalır:';
-
-  /// Temel (her zaman ücretsiz) özellikler — TEK KAYNAK. Koddaki gerçek
-  /// Free kapsamı: sosyal yüzey herkese açık, ilanlar lansmanda ücretsiz,
-  /// Fırın Defteri temel + 7 gün rapor + 5 reçete + temel hesaplar
-  /// (planFreeFeatures ile tutarlı).
-  static const List<String> commercialBasicsList = <String>[
-    'Sosyal akış ve gruplar',
-    'İş ve pazar ilanları',
-    'Temel Fırın Defteri',
-    '7 günlük rapor',
-    '5 reçete',
-    'Temel hesaplama araçları',
-  ];
-
-  /// Lansman fiyat cümlesi: '$commercialPricePrefix{gün}'
-  /// '$commercialPriceMid{fiyat}. $commercialPriceAssurance'.
-  static const String commercialPricePrefix =
-      "Premium'a devam etmek istersen lansman fiyatı ";
-  static const String commercialPriceMid = ' tarihine kadar aylık ';
-  static const String commercialPriceAssurance =
-      'Onayın olmadan hiçbir ücret alınmaz, kart bilgisi istenmez.';
-
-  static const String commercialEndedTitle =
-      'Ücretsiz Premium dönemin sona erdi';
-  static const String commercialEndedKeepHeader =
-      'Şunlar ücretsiz olarak açık kalmaya devam ediyor:';
-  static const String commercialEndedLockedHeader =
-      'Kapanan Premium özellikler:';
-
-  /// Kapanan Premium özellikler — koddaki gerçek kilitler
-  /// (FeatureLock/has_business_feature) ile tutarlı TEK KAYNAK.
-  static const List<String> commercialPremiumLockedList = <String>[
-    'Şube Yönetimi',
-    'Bayi Defteri (şoförlü operasyon dahil)',
-    'Borç-Gider kayıtları',
-    'Sınırsız reçete',
-    'Gelişmiş hesaplamalar',
-    'Uzun rapor geçmişi',
-  ];
-
-  static const String commercialEndedContinuePremium = "Premium'a devam et";
-  static const String commercialEndedStayFree = 'Ücretsiz devam et';
-  static const String commercialWelcomeCta = 'Harika, başlayalım';
-
-  /// PlanStatusCard / PlansScreen ücretsiz dönem durumu.
-  static const String commercialFreePeriodTitle = 'Premium — Ücretsiz Dönem';
-
-  /// Alt metin: '{N} gün kaldı · {son gün} $commercialFreePeriodSubSuffix'.
-  static const String commercialFreePeriodSubSuffix =
-      'gününe kadar tüm Premium özellikler açık.';
-
-  /// Fiyat ipucu: '$commercialAfterPrefix{gün}$commercialPriceMid{fiyat}'.
-  static const String commercialAfterPrefix = 'Sonrasında ';
-  static const String commercialFreePeriodBadge = 'Ücretsiz Dönem';
-  static const String planFreeAlwaysLabel = 'Her zaman ücretsiz';
 
   static const String calcCatDailyQuickTitle = 'Günlük Hızlı Hesaplar';
   static const String calcCatProductionTitle = 'Üretim ve Reçete';
@@ -2342,11 +2028,9 @@ class AppStrings {
   static const String supPanelQuickAddCampaign = 'Kampanya oluştur';
   static const String supPanelQuickRequests = 'Talepleri gör';
   static const String supPanelQuickEditStore = 'Mağazayı düzenle';
-  static const String supPanelPlanFree = 'Free';
-  static const String supPanelPlanPremium = 'Premium';
-  static const String supPanelPlanLaunch = 'Lansman hediyesi';
   static const String supPanelErrorTitle = 'Mağaza özeti yüklenemedi';
-  static const String supPanelStoreDraftsHint = 'Taslak ürünler Ürünler sekmesinde';
+  static const String supPanelStoreDraftsHint =
+      'Taslak ürünler Ürünler sekmesinde';
   static const String supPanelStoreInactiveHint =
       'Taslak veya süresi dolmuş kampanyalar Kampanyalar sekmesinde';
   static const String cardWholesaleCustomersPanel = 'Müşteriler';
@@ -2385,7 +2069,8 @@ class AppStrings {
   static const String b2bStoreContactPrivacy =
       'İletişim bilgilerin yalnızca FırınNet\'e giriş yapmış kullanıcılara '
       'mağaza sayfanda gösterilir.';
-  static const String b2bPhoneInvalid = 'Geçerli bir telefon gir (en az 10 rakam)';
+  static const String b2bPhoneInvalid =
+      'Geçerli bir telefon gir (en az 10 rakam)';
   static const String b2bWebsiteInvalid = 'Geçerli bir web adresi gir';
   static const String b2bContactCall = 'Ara';
   static const String b2bContactWhatsapp = 'WhatsApp';
@@ -3027,13 +2712,9 @@ class AppStrings {
   static const String listingsExperienceNone = 'Yeni başlıyor';
   static const String listingsPublished = 'İlan yayınlandı';
   static const String listingsUpdated = 'Değişiklikler kaydedildi';
-  static const String listingsSavedPendingPayment =
-      'İlan kaydedildi · Ödeme sonrası yayınlanır';
   static const String listingsSaveError = 'Kaydedilemedi. Tekrar dene.';
   static const String listingsDeleted = 'İlan silindi';
   static const String listingsActionError = 'İşlem yapılamadı. Tekrar dene.';
-  static const String listingsPendingPayHint =
-      'İlanın ödeme sonrası yayınlanır.';
   static const String listingsFilterClear = 'Temizle';
   static const String listingsAddStaffTooltip = 'Eleman ilanı ver';
   static const String listingsAddWorkplaceTooltip = 'İş yeri ilanı ver';
@@ -3131,7 +2812,8 @@ class AppStrings {
   static const String listingsTitleRequired = 'İlan başlığını yaz.';
   static const String listingsYearInvalid =
       '1900 ile 2100 arasında bir yıl gir.';
-  static const String listingsAreaInvalid = 'Alanı sıfırdan büyük bir sayı gir.';
+  static const String listingsAreaInvalid =
+      'Alanı sıfırdan büyük bir sayı gir.';
   static const String listingsPhotoPickError =
       'Fotoğraf eklenemedi. Tekrar dene.';
   static const String listingsPhotoHint = 'En fazla 6 fotoğraf ekleyebilirsin.';
@@ -3176,25 +2858,20 @@ class AppStrings {
   static const String finalSeekMyPostsTitle = 'İş Arıyorum İlanlarım';
   static const String finalSeekNewPost = 'Yeni ilan';
   static const String finalSeekShareSubject = 'FırınNet — İş Arıyorum';
-  static const String finalStorePaymentCancelled =
-      'Ödeme iptal edildi. İstediğin zaman yeniden deneyebilirsin.';
-  static const String finalStorePaymentFailed =
-      'Ödeme tamamlanamadı. Bağlantını kontrol edip tekrar dene.';
-  static const String finalPaywallCalcBody =
-      'Daha fazla karar odaklı hesaplama için paketini yükselt.';
-  static const String finalPaywallReportBody =
-      'Daha uzun rapor geçmişi için paketini yükselt.';
-  static const String finalListingFeeFreePlan =
-      'Paketinle ilan yayınlama ücretsiz.';
-  static const String finalSupplierGiftBody =
-      "FırınNet'in tedarikçilere sunduğu tüm özellikleri lansmana özel "
-      'ücretsiz kullan.';
-  static const String finalSupplierGiftContinueInfo =
-      'Ücretsiz dönem bitmeden sana hatırlatma yapacak, devam edebileceğin '
-      'paketleri ve fiyatlarını bildireceğiz. İstersen sana uygun paketi '
-      'seçerek ücretli devam edebilirsin.';
-  static const String finalSupplierGiftAssurance =
-      'Onayın olmadan ücret alınmaz, ücretli abonelik başlatılmaz.';
 
   static const String dealerSharePdfErr = 'PDF oluşturulamadı. Tekrar dene.';
+
+  // ── Uygulama güncelleme önerisi (kullanıcıyı kilitlemez) ────────────────
+  static const String updateRecommendedTitle = 'Yeni sürüm hazır';
+  static const String updateRecommendedBody =
+      'Daha iyi bir deneyim için FırınNet\'i güncelleyebilirsin.';
+  static const String updateRequiredTitle = 'FırınNet\'i güncelle';
+  static const String updateRequiredBody =
+      'Bu sürüm yakında desteklenmeyecek. Verilerin güvende; güncelleyerek '
+      'kesintisiz kullanmaya devam edebilirsin.';
+  static const String updateActionUpdate = 'Güncelle';
+  static const String updateActionLater = 'Şimdilik devam et';
+  static const String updateDismiss = 'Kapat';
+  static const String updateOpenStoreError =
+      'Mağaza açılamadı. Mağazada FırınNet\'i arayarak güncelleyebilirsin.';
 }
