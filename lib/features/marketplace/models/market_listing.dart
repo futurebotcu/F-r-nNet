@@ -50,7 +50,6 @@ class MarketListing {
     this.districtCode,
     this.mediaList = const <MarketListingMedia>[],
     this.isSavedByMe = false,
-    this.feeStatus = 'not_required',
     this.expiresAt,
   });
 
@@ -133,14 +132,8 @@ class MarketListing {
   /// Detail/card için saves cross-check sonucu (provider doldurur).
   final bool isSavedByMe;
 
-  /// İlan Ücretlendirme V1 — server-side set edilir (client değiştiremez).
-  /// `not_required | pending | paid | waived | grandfathered`.
-  final String feeStatus;
+  /// Yayın bitişi — sunucu belirler (yeni ilan 30 gün; düzenleme değiştirmez).
   final DateTime? expiresAt;
-
-  /// Ücretli ilan ödeme bekliyor mu? (owner kendi ilanında görür; public'e
-  /// pending ilan zaten görünmez — server SELECT gate'i.)
-  bool get isPendingPayment => feeStatus == 'pending';
 
   bool get isEquipmentSale => listingType == 'equipment_sale';
   bool get isBakeryTransfer => listingType == 'bakery_transfer';
@@ -221,7 +214,6 @@ class MarketListing {
       districtCode: districtCode ?? this.districtCode,
       mediaList: mediaList ?? this.mediaList,
       isSavedByMe: isSavedByMe ?? this.isSavedByMe,
-      feeStatus: feeStatus,
       expiresAt: expiresAt,
     );
   }
@@ -323,7 +315,6 @@ class MarketListing {
       districtCode: row['district_code'] as String?,
       mediaList: mediaList,
       isSavedByMe: isSavedByMe,
-      feeStatus: (row['fee_status'] as String?) ?? 'not_required',
       expiresAt: parse(row['expires_at'] as String?),
     );
   }

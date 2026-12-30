@@ -27,7 +27,7 @@ class SupabaseJobOfferRepository implements JobOfferRepository {
       'description, salary_min, salary_max, '
       'shift_type, shift_code, experience_required, experience_code, '
       'is_active, contact_preference, contact_phone, '
-      'author_name, author_role, created_at, updated_at, fee_status, expires_at';
+      'author_name, author_role, created_at, updated_at, expires_at';
 
   @override
   Future<List<JobOfferPost>> listActiveOffers({int limit = 100}) async {

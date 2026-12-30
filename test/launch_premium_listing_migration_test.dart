@@ -106,29 +106,19 @@ void main() {
     );
   });
 
-  group('RevenueCat listing confirmation hardening', () {
-    const fn = 'supabase/functions/revenuecat-confirm-listing-payment/index.ts';
-    const webhook = 'supabase/functions/revenuecat-webhook/index.ts';
-
-    test('rejects stale/reused consumable transactions', () {
-      final src = _read(fn);
-      expect(src.contains('created_at'), isTrue);
-      expect(src.contains('purchasedAtMs'), isTrue);
-      expect(src.contains('intentCreatedMs'), isTrue);
-      expect(src.contains('.filter((p) => p.ms >= intentCreatedMs)'), isTrue);
-      expect(src.contains('provider_transaction_id'), isTrue);
-      expect(src.contains('transaction_already_used'), isTrue);
-    });
-
-    test('webhook checks claim, mapping, apply and completion errors', () {
-      final src = _read(webhook);
-      expect(src.contains('claim_store_payment_event'), isTrue);
-      expect(src.contains('complete_store_payment_event'), isTrue);
-      expect(src.contains('mapping_failed'), isTrue);
-      expect(src.contains('apply_failed'), isTrue);
-      expect(src.contains('null_apply_result'), isTrue);
-      expect(src.contains('complete_failed'), isTrue);
-      expect(src.contains('p_event_timestamp_ms: eventTimestampMs'), isTrue);
+  group('RevenueCat Edge Function kaynakları repodan kaldırıldı', () {
+    test('webhook / sync / listing confirm kaynakları yok', () {
+      for (final fn in const [
+        'revenuecat-webhook',
+        'revenuecat-sync-my-entitlements',
+        'revenuecat-confirm-listing-payment',
+      ]) {
+        expect(
+          Directory('supabase/functions/$fn').existsSync(),
+          isFalse,
+          reason: fn,
+        );
+      }
     });
   });
 }

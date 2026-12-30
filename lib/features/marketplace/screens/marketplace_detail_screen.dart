@@ -31,7 +31,6 @@ import '../../listings/utils/listing_format.dart';
 import '../../listings/widgets/listing_ui.dart';
 import '../../messaging/providers/messaging_providers.dart';
 import '../../messaging/repositories/messaging_repository.dart';
-import '../../payments/widgets/listing_payment_button.dart';
 import '../../safety/models/report_models.dart';
 import '../../safety/widgets/block_user_dialog.dart';
 import '../../safety/widgets/report_sheet.dart';
@@ -468,14 +467,6 @@ class _DetailBody extends ConsumerWidget {
   const _DetailBody({required this.listing});
   final MarketListing listing;
 
-  bool _isOwnPending(WidgetRef ref) {
-    final me = ref.watch(currentAuthUserProvider);
-    return listing.isPendingPayment &&
-        listing.id != null &&
-        me != null &&
-        me.id == listing.ownerId;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final imageUrls = listing.mediaList
@@ -507,21 +498,6 @@ class _DetailBody extends ConsumerWidget {
             ),
             child: MarketOwnerStatusBanner(listing: listing),
           ),
-        // Ücretli ilan (50 TL) — owner kendi pending ilanında öder ve yayınlar.
-        if (_isOwnPending(ref)) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.pageH,
-              0,
-              AppSpacing.pageH,
-              AppSpacing.s,
-            ),
-            child: ListingPaymentButton(
-              listingKind: 'market',
-              listingId: listing.id ?? '',
-            ),
-          ),
-        ],
         // Polish 2 sırası: başlık → fiyat → konum (InfoSection) → açıklama →
         // detaylar (etiket/değer) → ilan sahibi → tarihler. Boş bölüm çizilmez.
         _InfoSection(listing: listing),
@@ -956,12 +932,11 @@ String? _datesLabel(MarketListing l) {
   return parts.isEmpty ? null : parts.join(' · ');
 }
 
-/// İlan durumu (insan dili). Ödeme bekleyen ilan önceliklidir; yayında
-/// görünen ama bitiş tarihi geçmiş ilan "Süresi doldu" sayılır.
-enum MarketOwnerStatus { active, paused, sold, expired, pendingPayment }
+/// İlan durumu (insan dili). Yayında görünen ama bitiş tarihi geçmiş ilan
+/// "Süresi doldu" sayılır.
+enum MarketOwnerStatus { active, paused, sold, expired }
 
 MarketOwnerStatus marketOwnerStatusOf(MarketListing l, {DateTime? now}) {
-  if (l.isPendingPayment) return MarketOwnerStatus.pendingPayment;
   switch (l.status) {
     case 'paused':
       return MarketOwnerStatus.paused;
@@ -978,7 +953,7 @@ MarketOwnerStatus marketOwnerStatusOf(MarketListing l, {DateTime? now}) {
 }
 
 /// Sahibin detayda gördüğü durum şeridi: "Yayında", "Duraklatıldı",
-/// "Satıldı", "Süresi doldu", "Ödeme bekliyor" + kısa açıklama.
+/// "Satıldı", "Süresi doldu" + kısa açıklama.
 class MarketOwnerStatusBanner extends StatelessWidget {
   const MarketOwnerStatusBanner({super.key, required this.listing});
 
@@ -1019,16 +994,6 @@ class MarketOwnerStatusBanner extends StatelessWidget {
         AppStrings.listingsStatusExpiredHint,
         Icons.event_busy_outlined,
         neutral,
-      ),
-      MarketOwnerStatus.pendingPayment => (
-        AppStrings.listingFeePendingBadge,
-        AppStrings.listingsPendingPayHint,
-        Icons.schedule_rounded,
-        (
-          const Color(0xFFFFF7E6),
-          const Color(0xFFFCD9A0),
-          const Color(0xFF92400E),
-        ),
       ),
     };
     final (bg, border, fg) = colors;

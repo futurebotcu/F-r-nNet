@@ -50,10 +50,7 @@ void main() {
       // Tedarikçi promo başlatma engeli.
       expect(sql.contains("if v_acct = 'wholesaler' then"), isTrue);
       // Ortak promo süresi ayarına dokunulmaz (ticari akış aynen).
-      expect(
-        sql.contains("app_config_int('premium_promo_months', 3)"),
-        isTrue,
-      );
+      expect(sql.contains("app_config_int('premium_promo_months', 3)"), isTrue);
     });
 
     test('satın alma uygunluğu server kararı olarak yayınlanır', () {
@@ -108,43 +105,18 @@ void main() {
     });
   });
 
-  group('supplier launch pop-up kontratı', () {
-    const sheet =
-        'lib/features/subscriptions/widgets/supplier_launch_gift_sheet.dart';
-
-    test('yalnız bilgilendirme: satın alma/abonelik/kart akışı yok', () {
-      final src = _read(sheet);
-      expect(src.contains('purchase'), isFalse);
-      expect(src.contains('Purchases'), isFalse);
-      expect(src.contains('paymentServiceProvider'), isFalse);
-      // Buton yalnız kapatır.
-      expect(src.contains('Navigator.of(context).pop()'), isTrue);
-    });
-
-    test('gerçek tarih zorunlu; placeholder/geri sayım yok; İstanbul günü', () {
-      final src = _read(sheet);
-      expect(src.contains('required DateTime freeUntil'), isTrue);
-      expect(src.contains('Timer'), isFalse);
-      expect(src.contains('countdown'), isFalse);
-      // Cihaz saat diliminden bağımsız İstanbul günü (UTC+3 sabit).
-      expect(src.contains('toLocal()'), isFalse);
-      expect(src.contains('Duration(hours: 3)'), isTrue);
-      // Kampanya pasif/bitmişse gösterilmez.
+  group('supplier launch pop-up kaldırıldı (ücretsiz platform)', () {
+    test('pop-up dosyası yok ve Panel onu tetiklemiyor', () {
       expect(
-        src.contains(
-          'if (!entitlement.supplierLaunchFreeActive || freeUntil == null)',
-        ),
-        isTrue,
+        File(
+          'lib/features/subscriptions/widgets/supplier_launch_gift_sheet.dart',
+        ).existsSync(),
+        isFalse,
       );
-    });
-
-    test('görüldü kaydı kalıcı + kullanıcı bazlı oturum koruması', () {
-      final src = _read(sheet);
-      expect(src.contains('whenComplete'), isTrue);
-      expect(src.contains('hasSeenSupplierLaunchNotice'), isTrue);
-      expect(src.contains('markSupplierLaunchNoticeSeen'), isTrue);
-      // Hesap değişiminde ikinci kullanıcı görebilsin.
-      expect(src.contains('_sessionAttemptedUserId'), isTrue);
+      final dash = _read(
+        'lib/features/dashboard/screens/role_dashboard_screen.dart',
+      );
+      expect(dash.contains('maybeShowSupplierLaunchGiftSheet'), isFalse);
     });
   });
 }

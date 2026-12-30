@@ -2,7 +2,7 @@
 //
 // Kapsam: tamamlanma hesabı, kampanya süresi, Pazar sekme çözümü, wholesaler
 // Panel kartları (yanlış hedefler kalktı), widget durumları (mağaza var /
-// yok / hata), paywall aynası, dar ekran + büyük yazı taşma kontrolü.
+// yok / hata), ücretsiz hızlı işlemler, dar ekran + büyük yazı taşma kontrolü.
 
 import 'package:firin_defter/app/router/app_router.dart';
 import 'package:firin_defter/core/constants/app_strings.dart';
@@ -20,12 +20,10 @@ import 'package:firin_defter/features/dashboard/widgets/supplier_panel_home.dart
 import 'package:firin_defter/features/messaging/providers/messaging_providers.dart';
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 class _WholesalerProfile extends ProfileController {
@@ -87,17 +85,11 @@ List<FlutterErrorDetails> _captureOverflows() {
   return overflows;
 }
 
-Widget _panel({
-  List<Override> extra = const [],
-  BusinessPlan plan = BusinessPlan.premium,
-}) {
+Widget _panel({List<Override> extra = const []}) {
   return ProviderScope(
     overrides: [
       profileControllerProvider.overrideWith((ref) => _WholesalerProfile(ref)),
       totalUnreadMessagesProvider.overrideWith((ref) => 0),
-      subscriptionRepositoryProvider.overrideWithValue(
-        LocalSubscriptionRepository(plan: plan),
-      ),
       b2bRepositoryProvider.overrideWithValue(LocalB2bRepository()),
       ...extra,
     ],
@@ -357,31 +349,59 @@ void main() {
       },
     );
 
-    testWidgets('Free planda ürün limiti doluysa "Ürün ekle" paywall açar', (
-      tester,
-    ) async {
-      await _setSurface(tester, width: 360);
-      // Mock seed'de s1 mağazasının ürünleri var (>= 1) → Free limit (1) dolu.
-      await tester.pumpWidget(_panel(plan: BusinessPlan.free));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('supplier_quick_add_product')),
+    Widget routedPanel() {
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, __) => const RoleDashboardScreen()),
+          GoRoute(
+            path: AppRoutes.b2bProductNew,
+            builder: (_, __) => const Scaffold(body: Text('PRODUCT_NEW')),
+          ),
+          GoRoute(
+            path: AppRoutes.b2bCampaignNew,
+            builder: (_, __) => const Scaffold(body: Text('CAMPAIGN_NEW')),
+          ),
+        ],
       );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('paywall_sheet')), findsOneWidget);
-    });
+      return ProviderScope(
+        overrides: [
+          profileControllerProvider.overrideWith(
+            (ref) => _WholesalerProfile(ref),
+          ),
+          totalUnreadMessagesProvider.overrideWith((ref) => 0),
+          b2bRepositoryProvider.overrideWithValue(LocalB2bRepository()),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      );
+    }
 
     testWidgets(
-      'Free planda kampanya (limit 0) "Kampanya oluştur" paywall açar',
+      'eski Free planda bile "Ürün ekle" paywall yerine forma gider',
       (tester) async {
         await _setSurface(tester, width: 360);
-        await tester.pumpWidget(_panel(plan: BusinessPlan.free));
+        await tester.pumpWidget(routedPanel());
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('supplier_quick_add_product')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('paywall_sheet')), findsNothing);
+        expect(find.text('PRODUCT_NEW'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'eski Free planda bile "Kampanya oluştur" paywall yerine forma gider',
+      (tester) async {
+        await _setSurface(tester, width: 360);
+        await tester.pumpWidget(routedPanel());
         await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(const ValueKey('supplier_quick_add_campaign')),
         );
         await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('paywall_sheet')), findsOneWidget);
+        expect(find.byKey(const ValueKey('paywall_sheet')), findsNothing);
+        expect(find.text('CAMPAIGN_NEW'), findsOneWidget);
       },
     );
 
@@ -391,12 +411,7 @@ void main() {
       await _setSurface(tester, width: 360);
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            totalUnreadMessagesProvider.overrideWith((ref) => 0),
-            subscriptionRepositoryProvider.overrideWithValue(
-              LocalSubscriptionRepository(plan: BusinessPlan.free),
-            ),
-          ],
+          overrides: [totalUnreadMessagesProvider.overrideWith((ref) => 0)],
           child: const MaterialApp(home: RoleDashboardScreen()),
         ),
       );

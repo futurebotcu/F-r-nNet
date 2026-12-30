@@ -23,9 +23,6 @@ import 'package:firin_defter/features/dashboard/screens/role_dashboard_screen.da
 import 'package:firin_defter/features/messaging/providers/messaging_providers.dart';
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -527,9 +524,6 @@ void main() {
               (ref) => _WholesalerProfile(ref),
             ),
             totalUnreadMessagesProvider.overrideWith((ref) => 0),
-            subscriptionRepositoryProvider.overrideWithValue(
-              LocalSubscriptionRepository(plan: BusinessPlan.premium),
-            ),
             b2bRepositoryProvider.overrideWithValue(LocalB2bRepository()),
           ],
           child: const MaterialApp(home: RoleDashboardScreen()),

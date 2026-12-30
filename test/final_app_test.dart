@@ -28,9 +28,6 @@ import 'package:firin_defter/features/messaging/providers/messaging_providers.da
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
 import 'package:firin_defter/features/settings/screens/settings_screen.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -140,7 +137,6 @@ void main() {
     test('dönüştürülen örnek metinler "sen" dilinde', () {
       expect(AppStrings.branchInviteFnIdRequired, contains('kontrol et.'));
       expect(AppStrings.partnersApplySuccess, contains('seninle'));
-      expect(AppStrings.supplierLaunchGiftAssurance, startsWith('Onayın '));
       expect(AppStrings.supportContactSection, 'Bize ulaş');
     });
   });
@@ -196,9 +192,6 @@ void main() {
                   (ref) => _FixedProfile(ref, AccountType.commercial),
                 ),
                 totalUnreadMessagesProvider.overrideWith((ref) => 3),
-                subscriptionRepositoryProvider.overrideWithValue(
-                  LocalSubscriptionRepository(plan: BusinessPlan.free),
-                ),
               ],
               child: const MaterialApp(home: RoleDashboardScreen()),
             ),

@@ -1,3 +1,12 @@
+> **ARŞİV — GEÇERSİZ (26 Aralık 2026).** FırınNet tamamen ücretsiz bir
+> platforma geçti. RevenueCat, uygulama içi satın alma ve ilan ücreti
+> kaldırıldı: istemci SDK'sı ve ödeme kodu silindi; canlı `revenuecat-webhook`,
+> `revenuecat-sync-my-entitlements`, `revenuecat-confirm-listing-payment` Edge
+> Function'ları ve `REVENUECAT_REST_API_KEY` / `REVENUECAT_WEBHOOK_AUTH_TOKEN`
+> secret'ları kaldırıldı. Bu belge yalnızca geçmiş kayıt ve olası geri dönüş
+> için saklanır; kurulum talimatı olarak KULLANILMAZ.
+
+
 # RevenueCat + Store Billing Kurulum Rehberi
 
 FırınNet resmi ödeme modeli: iOS App Store IAP + Android Google Play Billing,

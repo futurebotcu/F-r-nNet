@@ -271,8 +271,9 @@ void main() {
       expect(privacy.contains('Gizlilik Politik'), isTrue);
       expect(privacy.contains('Supabase'), isTrue);
       expect(privacy.contains('Firebase Cloud Messaging'), isTrue);
-      expect(privacy.contains('RevenueCat'), isTrue);
-      expect(privacy.contains('22 Eyl'), isTrue);
+      // Ücretsiz platform: ödeme işlemcisi (RevenueCat) artık yok.
+      expect(privacy.contains('RevenueCat'), isFalse);
+      expect(privacy.contains('26 Ara'), isTrue);
 
       expect(deletion.contains('Hesap Silme'), isTrue);
       expect(deletion.contains('mailto:'), isTrue);

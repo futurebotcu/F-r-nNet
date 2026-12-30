@@ -4,8 +4,8 @@
 //   1. Kapsamdaki onaylar ortak showAppConfirmDialog'u kullanır ("Vazgeç" +
 //      eylemi adlandıran CTA; belirsiz "Tamam/Evet/Hayır" yok).
 //   2. Temsilî akışlar AppFeedback (app_feedback_success) ile bildirilir.
-//   3. Panel, Paketler, Ayarlar 320px genişlikte 1.0/1.3/1.5 yazı ölçeğinde
-//      taşmadan çizilir; paywall sheet 320/1.5'te taşmaz.
+//   3. Panel ve Ayarlar 320px genişlikte 1.0/1.3/1.5 yazı ölçeğinde
+//      taşmadan çizilir.
 
 import 'dart:io';
 
@@ -22,12 +22,6 @@ import 'package:firin_defter/features/messaging/providers/messaging_providers.da
 import 'package:firin_defter/features/profile/models/bakery_profile.dart';
 import 'package:firin_defter/features/profile/providers/profile_provider.dart';
 import 'package:firin_defter/features/settings/screens/settings_screen.dart';
-import 'package:firin_defter/features/subscriptions/data/local_subscription_repository.dart';
-import 'package:firin_defter/features/subscriptions/models/business_plan.dart';
-import 'package:firin_defter/features/subscriptions/models/feature_lock.dart';
-import 'package:firin_defter/features/subscriptions/providers/subscription_providers.dart';
-import 'package:firin_defter/features/subscriptions/screens/plans_screen.dart';
-import 'package:firin_defter/features/subscriptions/widgets/paywall_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -255,36 +249,12 @@ void main() {
                 (ref) => _FixedProfile(ref, AccountType.commercial),
               ),
               totalUnreadMessagesProvider.overrideWith((ref) => 3),
-              subscriptionRepositoryProvider.overrideWithValue(
-                LocalSubscriptionRepository(plan: BusinessPlan.free),
-              ),
             ],
             child: const MaterialApp(home: RoleDashboardScreen()),
           ),
         );
         await tester.pumpAndSettle();
         expect(find.byType(RoleDashboardScreen), findsOneWidget);
-        expect(overflows, isEmpty);
-      });
-
-      testWidgets('Paketler 320px · ${scale}x', (tester) async {
-        await _setSurface(tester, textScale: scale, height: 2400);
-        final overflows = _captureOverflows();
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              profileControllerProvider.overrideWith(
-                (ref) => _FixedProfile(ref, AccountType.commercial),
-              ),
-              subscriptionRepositoryProvider.overrideWithValue(
-                LocalSubscriptionRepository(plan: BusinessPlan.free),
-              ),
-            ],
-            child: const MaterialApp(home: PlansScreen()),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('plan_tile_premium')), findsOneWidget);
         expect(overflows, isEmpty);
       });
 
@@ -299,38 +269,5 @@ void main() {
         expect(overflows, isEmpty);
       });
     }
-
-    testWidgets('Paywall sheet 320px · 1.5x', (tester) async {
-      await _setSurface(tester, textScale: 1.5, height: 640);
-      final overflows = _captureOverflows();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            subscriptionRepositoryProvider.overrideWithValue(
-              LocalSubscriptionRepository(
-                plan: BusinessPlan.free,
-                launchPriceUntil: DateTime.parse('2027-10-01T00:00:00+03:00'),
-              ),
-            ),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () =>
-                      showPaywallSheet(context, FeatureLock.dealerBook),
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('paywall_sheet')), findsOneWidget);
-      expect(find.byKey(const ValueKey('paywall_not_now')), findsOneWidget);
-      expect(overflows, isEmpty);
-    });
   });
 }

@@ -20,8 +20,6 @@ import '../../listings/widgets/listing_ui.dart';
 import '../../profile/models/bakery_profile.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../dealers/widgets/dealer_filter_chip.dart';
-import '../../subscriptions/models/listing_fee.dart';
-import '../../subscriptions/widgets/listing_fee_notice.dart';
 import '../models/job_offer_post.dart';
 import '../providers/job_offer_providers.dart';
 
@@ -217,18 +215,14 @@ class _JobOfferFormScreenState extends ConsumerState<JobOfferFormScreen> {
       isActive: _isActive,
     );
     try {
-      final saved = await repo.upsertOffer(post);
+      await repo.upsertOffer(post);
       ref.invalidate(activeJobOffersProvider);
       ref.invalidate(myJobOffersProvider);
       if (!mounted) return;
       AppHaptics.success();
-      // Ücretli ilan ödeme bekliyorsa "yayında" denmez.
       AppFeedback.success(
         context,
-        listingSavedMessage(
-          isEdit: widget.postId != null,
-          isPendingPayment: saved.isPendingPayment,
-        ),
+        listingSavedMessage(isEdit: widget.postId != null),
       );
       context.pop();
     } on GuestActionRequiredException {
@@ -321,9 +315,6 @@ class _JobOfferFormScreenState extends ConsumerState<JobOfferFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // ── İlan Ücretlendirme V1 — ücret bilgilendirmesi ──
-                    if (widget.postId == null)
-                      const ListingFeeNotice(kind: ListingKind.jobOffer),
                     // ── Temel bilgi ──
                     const ListingSectionHeader(
                       AppStrings.listingsSectionBasics,

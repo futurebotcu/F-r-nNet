@@ -65,8 +65,9 @@ Future<void> _pumpNarrow(WidgetTester tester, Widget child) async {
 
 void main() {
   group('JobOpportunityCard — tür rozeti', () {
-    testWidgets('personel arayan ve iş arayan kartları farklı rozet taşır',
-        (tester) async {
+    testWidgets('personel arayan ve iş arayan kartları farklı rozet taşır', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -116,8 +117,9 @@ void main() {
   });
 
   group('320px + 1.3x yazı ölçeği — taşma yok', () {
-    testWidgets('iş kartı: uzun başlık/şehir/sahip + CTA + ikincil aksiyon',
-        (tester) async {
+    testWidgets('iş kartı: uzun başlık/şehir/sahip + CTA + ikincil aksiyon', (
+      tester,
+    ) async {
       await _pumpNarrow(
         tester,
         JobOpportunityCard(
@@ -131,7 +133,7 @@ void main() {
             'Tecrübe şartı aranmaz, öğretilecek',
             'Vardiyalı (gece ağırlıklı)',
           ],
-          statusBadge: const Text(AppStrings.listingFeePendingBadge),
+          statusBadge: const Text('Uzun durum rozeti metni'),
           onMore: () {},
           onApply: () {},
           applyLabel: AppStrings.jobsApply,
@@ -145,8 +147,9 @@ void main() {
       expect(find.textContaining('Çok uzun bir ilan'), findsOneWidget);
     });
 
-    testWidgets('market kartı: uzun başlık/şehir/sahip, görselsiz',
-        (tester) async {
+    testWidgets('market kartı: uzun başlık/şehir/sahip, görselsiz', (
+      tester,
+    ) async {
       await _pumpNarrow(
         tester,
         MarketplaceListingCard(
@@ -189,7 +192,10 @@ void main() {
           ),
         ),
       );
-      expect(find.byKey(const ValueKey('market_card_no_photo')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('market_card_no_photo')),
+        findsOneWidget,
+      );
       expect(find.text(AppStrings.listingsNoPhoto), findsOneWidget);
       expect(find.text(AppStrings.finalListingsPriceAsk), findsOneWidget);
       final ratio = tester.widget<AspectRatio>(find.byType(AspectRatio));
@@ -246,74 +252,66 @@ void main() {
     });
   });
 
-  group('Kayıt geri bildirimi — ödeme bekleyen ilan', () {
-    test('listingSavedMessage pending → "Ödeme sonrası yayınlanır"', () {
-      expect(
-        listingSavedMessage(isEdit: false, isPendingPayment: true),
-        AppStrings.listingsSavedPendingPayment,
-      );
-      expect(
-        listingSavedMessage(isEdit: false, isPendingPayment: false),
-        AppStrings.listingsPublished,
-      );
-      expect(
-        listingSavedMessage(isEdit: true, isPendingPayment: false),
-        AppStrings.listingsUpdated,
-      );
+  group('Kayıt geri bildirimi — ilan ücretsiz, hemen yayında', () {
+    test('listingSavedMessage: yeni → yayında, düzenleme → güncellendi', () {
+      expect(listingSavedMessage(isEdit: false), AppStrings.listingsPublished);
+      expect(listingSavedMessage(isEdit: true), AppStrings.listingsUpdated);
     });
 
-    testWidgets('iş ilanı formu: pending kayıt "yayında" demez',
-        (tester) async {
-      final router = GoRouter(
-        initialLocation: '/home',
-        routes: [
-          GoRoute(
-            path: '/home',
-            builder: (_, __) => const Scaffold(body: Text('HOME')),
-          ),
-          GoRoute(
-            path: '/new',
-            builder: (_, __) => const JobOfferFormScreen(),
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            profileControllerProvider.overrideWith(
-              (ref) => _SeededProfileController(ref, _commercialProfile),
+    testWidgets(
+      'iş ilanı formu: eski "pending" kayıt bile ödeme mesajı vermez',
+      (tester) async {
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (_, __) => const Scaffold(body: Text('HOME')),
             ),
-            currentAuthUserProvider.overrideWith((_) => null),
-            jobOfferRepositoryProvider.overrideWith(
-              (ref) => _PendingJobOfferRepo(),
+            GoRoute(
+              path: '/new',
+              builder: (_, __) => const JobOfferFormScreen(),
             ),
           ],
-          child: MaterialApp.router(routerConfig: router),
-        ),
-      );
-      await tester.pumpAndSettle();
-      router.push('/new');
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              profileControllerProvider.overrideWith(
+                (ref) => _SeededProfileController(ref, _commercialProfile),
+              ),
+              currentAuthUserProvider.overrideWith((_) => null),
+              jobOfferRepositoryProvider.overrideWith(
+                (ref) => _PendingJobOfferRepo(),
+              ),
+            ],
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        );
+        await tester.pumpAndSettle();
+        router.push('/new');
+        await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.widgetWithText(TextFormField, AppStrings.jobOfferFieldTitle),
-        'Ekmek Ustası Aranıyor',
-      );
-      final firstProf = FirinnetTaxonomy.professions.values.first;
-      await tester.ensureVisible(find.text(firstProf));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(firstProf));
-      await tester.pumpAndSettle();
-      final save = find.text(AppStrings.jobOfferFormSaveCta);
-      await tester.ensureVisible(save);
-      await tester.pumpAndSettle();
-      await tester.tap(save);
-      await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextFormField, AppStrings.jobOfferFieldTitle),
+          'Ekmek Ustası Aranıyor',
+        );
+        final firstProf = FirinnetTaxonomy.professions.values.first;
+        await tester.ensureVisible(find.text(firstProf));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(firstProf));
+        await tester.pumpAndSettle();
+        final save = find.text(AppStrings.jobOfferFormSaveCta);
+        await tester.ensureVisible(save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
 
-      expect(find.text(AppStrings.listingsSavedPendingPayment), findsOneWidget);
-      expect(find.text(AppStrings.listingsPublished), findsNothing);
-      expect(find.text(AppStrings.jobOfferSavedSnack), findsNothing);
-    });
+        expect(find.textContaining('Ödeme'), findsNothing);
+        expect(find.text(AppStrings.listingsPublished), findsOneWidget);
+        expect(find.text(AppStrings.jobOfferSavedSnack), findsNothing);
+      },
+    );
   });
 
   group('Market formu — durum + segment tipi', () {
@@ -359,8 +357,9 @@ void main() {
       expect(find.text(AppStrings.marketListingPublishCta), findsNothing);
     });
 
-    testWidgets('bilinmeyen durum güvenli değere düşer (assert yok)',
-        (tester) async {
+    testWidgets('bilinmeyen durum güvenli değere düşer (assert yok)', (
+      tester,
+    ) async {
       await pumpForm(
         tester,
         const MarketListingFormScreen(listingId: 'odd1'),
@@ -411,17 +410,25 @@ void main() {
       expect(find.text('paused'), findsNothing);
     });
 
-    testWidgets('ödeme bekleyen ilan "Ödeme bekliyor"', (tester) async {
+    testWidgets('aktif ilan ödeme şeridi göstermez', (tester) async {
       await pumpBanner(
         tester,
-        const MarketListing(
-          title: 'x',
-          category: 'ekipman',
-          feeStatus: 'pending',
-        ),
+        const MarketListing(title: 'x', category: 'ekipman'),
       );
-      expect(find.text(AppStrings.listingFeePendingBadge), findsOneWidget);
+      expect(find.textContaining('Ödeme'), findsNothing);
+      expect(find.text(AppStrings.listingsStatusActive), findsOneWidget);
       expect(find.text('pending'), findsNothing);
+    });
+
+    test('eski satırdaki fee_status yok sayılır, expires_at korunur', () {
+      final m = MarketListing.fromRow({
+        'id': 'm1',
+        'title': 'x',
+        'category': 'ekipman',
+        'fee_status': 'pending',
+        'expires_at': '2027-01-30T00:00:00Z',
+      });
+      expect(m.expiresAt, DateTime.parse('2027-01-30T00:00:00Z'));
     });
 
     test('durum çözümleme: sold / expired / bitiş tarihi geçmiş', () {
@@ -439,18 +446,12 @@ void main() {
       );
       expect(
         marketOwnerStatusOf(
-          MarketListing(
-            title: 'x',
-            category: 'e',
-            expiresAt: DateTime(2020),
-          ),
+          MarketListing(title: 'x', category: 'e', expiresAt: DateTime(2020)),
         ),
         MarketOwnerStatus.expired,
       );
       expect(
-        marketOwnerStatusOf(
-          const MarketListing(title: 'x', category: 'e'),
-        ),
+        marketOwnerStatusOf(const MarketListing(title: 'x', category: 'e')),
         MarketOwnerStatus.active,
       );
     });

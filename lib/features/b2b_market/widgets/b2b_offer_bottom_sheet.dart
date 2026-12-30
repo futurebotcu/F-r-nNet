@@ -25,9 +25,6 @@ import '../../../app/theme/app_typography.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../profile/models/bakery_profile.dart';
 import '../../profile/providers/profile_provider.dart';
-import '../../subscriptions/models/supplier_paywall.dart';
-import '../../subscriptions/providers/subscription_providers.dart';
-import '../../subscriptions/widgets/paywall_sheet.dart';
 import '../providers/b2b_providers.dart';
 import '../../../core/widgets/app_feedback.dart';
 
@@ -276,16 +273,6 @@ class _B2bOfferBottomSheetState extends ConsumerState<B2bOfferBottomSheet> {
       setState(() => _error = AppStrings.polishB2bRequiredFields);
       return;
     }
-    // Tedarikçi teklif cevabı aylık kotası dolduysa paywall (server zaten
-    // korur; hardening bozulmaz). Alıcı talep akışı etkilenmez.
-    if (_isReply) {
-      final e = ref.read(myEntitlementProvider).valueOrNull;
-      final lock = e == null ? null : SupplierPaywall.replyLock(e);
-      if (lock != null) {
-        await showPaywallSheet(context, lock);
-        return;
-      }
-    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -322,10 +309,10 @@ class _B2bOfferBottomSheetState extends ConsumerState<B2bOfferBottomSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        // Server kota hatası (UI'dan kaçan durum) → temiz mesaj; ham RLS
-        // hatası kullanıcıya gösterilmez.
+        // Sunucu cevabı reddetti (talep kapandı / teklif kabul edildi) →
+        // temiz mesaj; ham RLS hatası kullanıcıya gösterilmez.
         _error = (_isReply && _looksLikeRlsError(err))
-            ? AppStrings.supErrorReplyQuota
+            ? AppStrings.supErrorReplyNotAccepted
             : AppStrings.polishQuoteSendError;
       });
     }
